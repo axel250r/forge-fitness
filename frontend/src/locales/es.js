@@ -8,6 +8,8 @@ export default {
   "{0} {1} short per side — no combination of your plates hits it exactly.": "Faltan {0} {1} por lado — ninguna combinación de tus discos llega exacto.",
   "The bar alone already covers this weight.": "La barra sola ya cubre este peso.",
   "This exercise, its demo video and full instructions are part of VigorUp Premium.": "Este ejercicio, su video de demostración y las instrucciones completas son parte de VigorUp Premium.",
+  "Your VigorUp Premium has ended": "Tu VigorUp Premium terminó",
+  "Your workouts and history are still here. Subscribe again to get back the full 1,324-exercise library with video demos and every starter plan.": "Tus entrenamientos y tu historial siguen aquí. Suscríbete de nuevo para recuperar la biblioteca completa de 1.324 ejercicios con videos de demostración y todos los planes iniciales.",
   "Unlock VigorUp Premium": "Desbloquear VigorUp Premium",
   "Full access to the 1,324-exercise library with video demos, every starter plan, and everything still to come.": "Acceso completo a la biblioteca de 1.324 ejercicios con videos de demostración, todos los planes iniciales y todo lo que viene.",
   "Subscribe — {0}/month": "Suscribirse — {0}/mes",

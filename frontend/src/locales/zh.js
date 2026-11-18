@@ -8,6 +8,8 @@ export default {
   "{0} {1} short per side — no combination of your plates hits it exactly.": "每侧还差 {0} {1} — 你现有的杠铃片组合无法精确凑出这个重量。",
   "The bar alone already covers this weight.": "仅杠铃本身就已经达到这个重量。",
   "This exercise, its demo video and full instructions are part of VigorUp Premium.": "这个动作及其演示视频和完整说明都属于 VigorUp 高级版。",
+  "Your VigorUp Premium has ended": "你的 VigorUp 高级版已到期",
+  "Your workouts and history are still here. Subscribe again to get back the full 1,324-exercise library with video demos and every starter plan.": "你的训练和历史记录都还在。重新订阅即可再次使用包含 1,324 个动作及演示视频的完整题库和全部入门计划。",
   "Unlock VigorUp Premium": "解锁 VigorUp 高级版",
   "Full access to the 1,324-exercise library with video demos, every starter plan, and everything still to come.": "完整访问包含 1,324 个动作及演示视频的题库、全部入门计划，以及未来的所有更新。",
   "Subscribe — {0}/month": "订阅 — 每月 {0}",

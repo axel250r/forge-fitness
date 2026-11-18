@@ -123,6 +123,22 @@ export function pickOffer(product, plan) {
 
 const samePlans = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 
+// "Your Premium ended" notice: decides, from a billing update, what to record in the profile and
+// whether the one-time notice is due. S.hadPremium marks that this profile has owned the
+// subscription at some point (a free trial counts: Play reports it as owned); S.lapseShown that
+// the notice for the current lapse was already *shown* — set by the caller only once it actually
+// shows it (App.jsx), never here, so a notice that's due but deferred (mid-workout) and then lost
+// to an app restart comes back on the next launch instead of being silently skipped.
+// Returns { hadPremium, lapseShown } to write into the profile, { showNotice: true }, or null.
+// `playResponded` must be true only when Play actually returned the product (its price is known):
+// offline or before the first query, `owned` is just its default false, not a real cancellation.
+// A gifted person never sees it — they keep Premium regardless of Play.
+export function lapseUpdate(S, owned, playResponded) {
+  if (owned) return S.hadPremium && !S.lapseShown ? null : { hadPremium: true, lapseShown: false }
+  if (!playResponded || !S.hadPremium || S.lapseShown || S.giftPremium) return null
+  return { showNotice: true }
+}
+
 function refreshOwned(onChange) {
   const { store } = window.CdvPurchase
   const product = store.get(PRODUCT_ID)

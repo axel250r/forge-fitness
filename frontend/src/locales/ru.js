@@ -8,6 +8,8 @@ export default {
   "{0} {1} short per side — no combination of your plates hits it exactly.": "Не хватает {0} {1} на сторону — ни одна комбинация твоих блинов не даёт точный вес.",
   "The bar alone already covers this weight.": "Одна штанга уже покрывает этот вес.",
   "This exercise, its demo video and full instructions are part of VigorUp Premium.": "Это упражнение, его видео-демонстрация и полная инструкция входят в VigorUp Premium.",
+  "Your VigorUp Premium has ended": "Ваш VigorUp Premium закончился",
+  "Your workouts and history are still here. Subscribe again to get back the full 1,324-exercise library with video demos and every starter plan.": "Ваши тренировки и история остались на месте. Оформите подписку снова, чтобы вернуть полную библиотеку из 1324 упражнений с видео-демонстрациями и все стартовые планы.",
   "Unlock VigorUp Premium": "Открыть VigorUp Premium",
   "Full access to the 1,324-exercise library with video demos, every starter plan, and everything still to come.": "Полный доступ к библиотеке из 1324 упражнений с видео-демонстрациями, всем стартовым планам и всему, что появится позже.",
   "Subscribe — {0}/month": "Оформить подписку — {0}/мес",

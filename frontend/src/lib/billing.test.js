@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { planOf, recurringPhase, planPrices, yearlySavingsPercent, yearlyPerMonth, pickOffer, formatLike } from './billing.js'
+import { planOf, recurringPhase, planPrices, yearlySavingsPercent, yearlyPerMonth, pickOffer, formatLike, lapseUpdate } from './billing.js'
 
 const P = 'loadout_premium_monthly'
 const trial = { paymentMode: 'FreeTrial', price: '$0', priceMicros: 0, currency: 'CLP' }
@@ -167,5 +167,34 @@ describe('formatLike', () => {
   it('is null without a number', () => {
     expect(formatLike('', 5)).toBeNull()
     expect(formatLike(undefined, 5)).toBeNull()
+  })
+})
+
+describe('lapseUpdate ("Your Premium ended" notice)', () => {
+  const fresh = { hadPremium: false, lapseShown: false, giftPremium: false }
+  it('records a first subscription or trial', () => {
+    expect(lapseUpdate(fresh, true, true)).toEqual({ hadPremium: true, lapseShown: false })
+  })
+  it('does nothing while an already-recorded subscription stays active', () => {
+    expect(lapseUpdate({ ...fresh, hadPremium: true }, true, true)).toBeNull()
+  })
+  it('never fires for someone who never subscribed', () => {
+    expect(lapseUpdate(fresh, false, true)).toBeNull()
+  })
+  it('makes the notice due when a subscription/trial ends, until it has actually been shown', () => {
+    const had = { ...fresh, hadPremium: true }
+    expect(lapseUpdate(had, false, true)).toEqual({ showNotice: true })
+    // still due on the next launch if it was deferred and never shown (e.g. app closed mid-workout)
+    expect(lapseUpdate(had, false, true)).toEqual({ showNotice: true })
+    expect(lapseUpdate({ ...had, lapseShown: true }, false, true)).toBeNull()
+  })
+  it('ignores "not owned" before Play has answered (offline / first query)', () => {
+    expect(lapseUpdate({ ...fresh, hadPremium: true }, false, false)).toBeNull()
+  })
+  it('never shows to a gifted person', () => {
+    expect(lapseUpdate({ ...fresh, hadPremium: true, giftPremium: true }, false, true)).toBeNull()
+  })
+  it('re-arms after subscribing again, so a later lapse shows again', () => {
+    expect(lapseUpdate({ ...fresh, hadPremium: true, lapseShown: true }, true, true)).toEqual({ hadPremium: true, lapseShown: false })
   })
 })

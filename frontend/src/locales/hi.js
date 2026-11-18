@@ -8,6 +8,8 @@ export default {
   "{0} {1} short per side — no combination of your plates hits it exactly.": "हर तरफ {0} {1} कम है — आपकी प्लेटों का कोई भी संयोजन ठीक इतना नहीं बैठता।",
   "The bar alone already covers this weight.": "सिर्फ़ बार ही इतना वज़न पूरा कर देता है।",
   "This exercise, its demo video and full instructions are part of VigorUp Premium.": "यह व्यायाम, इसका डेमो वीडियो और पूरे निर्देश VigorUp Premium का हिस्सा हैं।",
+  "Your VigorUp Premium has ended": "आपका VigorUp Premium समाप्त हो गया है",
+  "Your workouts and history are still here. Subscribe again to get back the full 1,324-exercise library with video demos and every starter plan.": "आपके वर्कआउट और इतिहास अभी भी यहीं हैं। डेमो वीडियो के साथ 1,324 व्यायामों की पूरी लाइब्रेरी और हर स्टार्टर प्लान फिर से पाने के लिए दोबारा सब्सक्राइब करें।",
   "Unlock VigorUp Premium": "VigorUp Premium अनलॉक करें",
   "Full access to the 1,324-exercise library with video demos, every starter plan, and everything still to come.": "डेमो वीडियो के साथ 1,324 व्यायामों की पूरी लाइब्रेरी, हर स्टार्टर प्लान, और आगे आने वाली हर चीज़ तक पूरी पहुँच।",
   "Subscribe — {0}/month": "सब्सक्राइब करें — {0}/महीना",

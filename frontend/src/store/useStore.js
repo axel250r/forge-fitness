@@ -4,7 +4,7 @@ import { localTZ } from '../lib/format.js'
 import { registerCustom } from '../lib/exercises.js'
 import { DEMO, DEMO_SEEDED } from '../lib/demo.js'
 import { MOBILE, nativeLoad, nativeSave, syncReminder } from '../lib/mobile.js'
-import { initBilling } from '../lib/billing.js'
+import { initBilling, lapseUpdate } from '../lib/billing.js'
 import { isValidGiftCode } from '../lib/giftcodes.js'
 
 const KEY = 'gym_state_v1'
@@ -23,6 +23,10 @@ export const DEF = {
   // it IS the record, so it has to survive the same way the rest of a profile's data does
   // (local mirror, backup export/import) for it to actually be "perpetual" across reinstalls.
   giftPremium: false,
+  // "Your Premium ended" notice bookkeeping (lib/billing.js lapseUpdate): whether this profile
+  // ever had the subscription (trial included), and whether the notice for the current lapse
+  // was already shown — so it shows once per lapse, never on every launch.
+  hadPremium: false, lapseShown: false,
 }
 const clone = o => JSON.parse(JSON.stringify(o))
 
@@ -43,6 +47,16 @@ export const useStore = create((set, get) => {
   // *effective* flag every isLocked/isFreeExercise call reads, combining this with S.giftPremium
   // — a gifted person is never billed, so it must not depend on Play Billing having initialized.
   let billingOwned = false
+  let billingPlans = null
+  let profileLoaded = false
+  // "Your Premium ended" notice (lib/billing.js lapseUpdate): record ownership in the profile and
+  // raise premiumLapsed once when a subscription/trial this profile had is gone.
+  const checkLapse = () => {
+    const lapse = lapseUpdate(get().S, billingOwned, !!billingPlans?.monthly)
+    if (!lapse) return
+    if (lapse.showNotice) set({ premiumLapsed: true })
+    else get().update(s => { s.hadPremium = lapse.hadPremium; s.lapseShown = lapse.lapseShown })
+  }
 
   // Mobile build: mirror the state into a file in the app's data directory (survives WebView
   // storage eviction) and keep the native reminder schedule in step with the weekly plan.
@@ -102,6 +116,9 @@ export const useStore = create((set, get) => {
     // Store-localized subscription price (e.g. "$4.990"), null until Play Billing reports it.
     premiumPrice: null,
     premiumPlans: null,   // { monthly, yearly } price summaries from lib/billing.js (yearly null until live in Play)
+    // True while the "Your Premium ended" notice is due (see lapseUpdate) — App shows it, then
+    // records S.lapseShown so it never repeats for the same lapse.
+    premiumLapsed: false,
 
     // Mutate a draft of S via producer fn, then persist + schedule sync.
     update(mut, push = true) {
@@ -183,6 +200,8 @@ export const useStore = create((set, get) => {
         const billingReady = initBilling((owned, plans) => {
           billingOwned = owned
           set({ premium: owned || !!get().S.giftPremium, premiumPrice: plans?.monthly?.price || null, premiumPlans: plans })
+          billingPlans = plans
+          if (profileLoaded) checkLapse()
         })
         const saved = await nativeLoad()
         const S = get().S
@@ -191,6 +210,9 @@ export const useStore = create((set, get) => {
         } else if (hasData(S)) {
           nativeSave(S)   // first run after an update from a file-less version: seed the mirror
         }
+        // Only judge a lapse against the real profile (the file mirror may replace S just above).
+        profileLoaded = true
+        checkLapse()
         get().setGuest(true)
         syncReminder(get().S)
         await Promise.race([billingReady, new Promise(r => setTimeout(r, 2500))])

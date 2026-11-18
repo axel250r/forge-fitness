@@ -77,7 +77,7 @@ function StarterPlanPicker({ close }) {
 export const loadStarterPlan = () => ui().openSheet(close => <StarterPlanPicker close={close} />)
 
 /* ============================ paywall (VigorUp Premium) ============================ */
-function Paywall({ close }) {
+function Paywall({ close, lapsed }) {
   const [busy, setBusy] = useState(false)
   const premium = useStore(s => s.premium)
   const price = useStore(s => s.premiumPrice) || FALLBACK_PRICE
@@ -159,9 +159,11 @@ function Paywall({ close }) {
   return <>
     <div style={{ textAlign: 'center', padding: '4px 0 6px' }}>
       <div style={{ fontSize: 40, color: 'var(--acc)' }}><Icon name="crown" /></div>
-      <h3 style={{ marginTop: 8 }}>{t('Unlock VigorUp Premium')}</h3>
+      <h3 style={{ marginTop: 8 }}>{lapsed ? t('Your VigorUp Premium has ended') : t('Unlock VigorUp Premium')}</h3>
       <div className="muted small" style={{ margin: '8px 0 4px', lineHeight: 1.5 }}>
-        {t('Full access to the 1,324-exercise library with video demos, every starter plan, and everything still to come.')}
+        {lapsed
+          ? t('Your workouts and history are still here. Subscribe again to get back the full 1,324-exercise library with video demos and every starter plan.')
+          : t('Full access to the 1,324-exercise library with video demos, every starter plan, and everything still to come.')}
       </div>
     </div>
     {yearlyPrice && <div className="plan-opts" role="radiogroup" aria-label={t('Plan')}>
@@ -185,7 +187,9 @@ function Paywall({ close }) {
     </button>
   </>
 }
-export const paywallSheet = () => ui().openSheet(close => <Paywall close={close} />, { kind: 'center' })
+// `lapsed`: shown once, unprompted, when a subscription or free trial this profile had has ended
+// (useStore premiumLapsed) — same sheet, worded as "it ended" instead of a cold pitch.
+export const paywallSheet = ({ lapsed = false } = {}) => ui().openSheet(close => <Paywall close={close} lapsed={lapsed} />, { kind: 'center' })
 
 /* ============================ plate calculator ============================ */
 // What to load per side for a target total — greedy from the biggest plate down, the way

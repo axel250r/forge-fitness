@@ -8,6 +8,8 @@ export default {
   "{0} {1} short per side — no combination of your plates hits it exactly.": "Taraf başına {0} {1} eksik — disklerinin hiçbir kombinasyonu tam tutmuyor.",
   "The bar alone already covers this weight.": "Yalnızca bar bile bu ağırlığı zaten karşılıyor.",
   "This exercise, its demo video and full instructions are part of VigorUp Premium.": "Bu egzersiz, tanıtım videosu ve tam talimatlar VigorUp Premium'un bir parçasıdır.",
+  "Your VigorUp Premium has ended": "VigorUp Premium'un sona erdi",
+  "Your workouts and history are still here. Subscribe again to get back the full 1,324-exercise library with video demos and every starter plan.": "Antrenmanların ve geçmişin hâlâ burada. Tanıtım videolu 1.324 egzersizlik kütüphanenin tamamına ve tüm başlangıç planlarına yeniden erişmek için tekrar abone ol.",
   "Unlock VigorUp Premium": "VigorUp Premium'un kilidini aç",
   "Full access to the 1,324-exercise library with video demos, every starter plan, and everything still to come.": "1.324 egzersizlik kütüphaneye tanıtım videolarıyla tam erişim, tüm başlangıç planları ve gelecek her şey.",
   "Subscribe — {0}/month": "Abone ol — {0}/ay",

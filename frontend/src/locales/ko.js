@@ -8,6 +8,8 @@ export default {
   "{0} {1} short per side — no combination of your plates hits it exactly.": "한쪽당 {0} {1}이 부족해요 — 가지고 있는 원판 조합으로는 정확히 맞출 수 없어요.",
   "The bar alone already covers this weight.": "바만으로 이미 이 무게를 채워요.",
   "This exercise, its demo video and full instructions are part of VigorUp Premium.": "이 운동과 시범 영상, 전체 설명은 VigorUp 프리미엄에 포함되어 있어요.",
+  "Your VigorUp Premium has ended": "VigorUp 프리미엄이 종료되었습니다",
+  "Your workouts and history are still here. Subscribe again to get back the full 1,324-exercise library with video demos and every starter plan.": "운동 기록과 히스토리는 그대로 남아 있습니다. 다시 구독하면 시범 영상이 포함된 1,324개 동작 라이브러리 전체와 모든 스타터 플랜을 다시 이용할 수 있습니다.",
   "Unlock VigorUp Premium": "VigorUp 프리미엄 잠금 해제",
   "Full access to the 1,324-exercise library with video demos, every starter plan, and everything still to come.": "1,324개 동작 라이브러리 전체와 시범 영상, 모든 스타터 플랜, 앞으로 추가될 모든 기능을 이용하세요.",
   "Subscribe — {0}/month": "구독하기 — 월 {0}",
