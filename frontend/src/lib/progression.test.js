@@ -118,6 +118,13 @@ describe('linear progression', () => {
     expect(p.weight).toBe(62.5)
   })
 
+  it('adds exactly the stated increment even from a weight off the increment grid', () => {
+    // 87.5 kg with a 5 kg step used to round 92.5 up to 95 while saying "5 kg more".
+    const p = nextPrescription(hist(HEAVY, [[87.5, 5, 5, 5]]), { ...cfg, id: HEAVY })
+    expect(p.kind).toBe('up')
+    expect(p.weight).toBe(92.5)
+  })
+
   it('repeats the weight after a miss instead of advancing', () => {
     const p = nextPrescription(hist(LIFT, [[60, 5, 5, 3]]), cfg)
     expect(p.kind).toBe('hold')
