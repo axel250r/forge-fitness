@@ -656,4 +656,7 @@ export default {
   "{0} videos: isometric, pelvic floor and pregnancy": "{0} video: izometrik, pelvik taban ve hamilelik",
   "Follow-along videos for isometric holds, pelvic floor and pregnancy. Each one opens straight in YouTube.": "İzometrik tutuşlar, pelvik taban ve hamilelik için takip edilebilir videolar. Her biri doğrudan YouTube’da açılır.",
   "1 week streak": "1 haftalık seri",
+  "Your workouts stay on this phone": "Antrenmanların bu telefonda kalır",
+  "Anonymous usage counts": "Anonim kullanım sayıları",
+  "Counts steps like “finished a workout” to improve the app. Nothing personal and none of your workout data.": "Uygulamayı geliştirmek için “antrenman bitti” gibi adımları sayar. Kişisel hiçbir şey ve antrenman verisi yok.",
 }

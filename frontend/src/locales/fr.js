@@ -656,4 +656,7 @@ export default {
   "{0} videos: isometric, pelvic floor and pregnancy": "{0} vidéos : isométrique, plancher pelvien et grossesse",
   "Follow-along videos for isometric holds, pelvic floor and pregnancy. Each one opens straight in YouTube.": "Vidéos à suivre pour les maintiens isométriques, le plancher pelvien et la grossesse. Chacune s’ouvre directement dans YouTube.",
   "1 week streak": "série de 1 semaine",
+  "Your workouts stay on this phone": "Tes séances restent sur ce téléphone",
+  "Anonymous usage counts": "Statistiques d’utilisation anonymes",
+  "Counts steps like “finished a workout” to improve the app. Nothing personal and none of your workout data.": "Compte des étapes comme « séance terminée » pour améliorer l’app. Rien de personnel, aucune donnée d’entraînement.",
 }

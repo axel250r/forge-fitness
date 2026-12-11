@@ -656,4 +656,7 @@ export default {
   "{0} videos: isometric, pelvic floor and pregnancy": "Видео: {0} — изометрика, тазовое дно и беременность",
   "Follow-along videos for isometric holds, pelvic floor and pregnancy. Each one opens straight in YouTube.": "Видео для занятий: изометрические упражнения, тазовое дно и беременность. Каждое открывается сразу в YouTube.",
   "1 week streak": "серия: 1 нед.",
+  "Your workouts stay on this phone": "Ваши тренировки остаются на этом телефоне",
+  "Anonymous usage counts": "Анонимная статистика",
+  "Counts steps like “finished a workout” to improve the app. Nothing personal and none of your workout data.": "Считает шаги вроде «тренировка завершена», чтобы улучшать приложение. Ничего личного и никаких данных тренировок.",
 }

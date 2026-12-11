@@ -656,4 +656,7 @@ export default {
   "{0} videos: isometric, pelvic floor and pregnancy": "영상 {0}개: 등척성, 골반저근, 임신",
   "Follow-along videos for isometric holds, pelvic floor and pregnancy. Each one opens straight in YouTube.": "등척성 유지, 골반저근, 임신을 위한 따라 하기 영상입니다. 각 영상은 YouTube에서 바로 열립니다.",
   "1 week streak": "1주 연속",
+  "Your workouts stay on this phone": "운동 기록은 이 휴대폰에만 남아요",
+  "Anonymous usage counts": "익명 사용 통계",
+  "Counts steps like “finished a workout” to improve the app. Nothing personal and none of your workout data.": "앱 개선을 위해 “운동 완료” 같은 단계만 셉니다. 개인 정보나 운동 데이터는 보내지 않아요.",
 }

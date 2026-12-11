@@ -656,4 +656,7 @@ export default {
   "{0} videos: isometric, pelvic floor and pregnancy": "{0} 个视频：等长训练、盆底肌和孕期",
   "Follow-along videos for isometric holds, pelvic floor and pregnancy. Each one opens straight in YouTube.": "等长训练、盆底肌和孕期的跟练视频。每个都会直接在 YouTube 中打开。",
   "1 week streak": "连续 1 周",
+  "Your workouts stay on this phone": "你的训练记录只保存在这部手机上",
+  "Anonymous usage counts": "匿名使用统计",
+  "Counts steps like “finished a workout” to improve the app. Nothing personal and none of your workout data.": "统计“完成一次训练”之类的步骤来改进应用。不含任何个人信息，也不含你的训练数据。",
 }

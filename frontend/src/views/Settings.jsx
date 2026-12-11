@@ -10,6 +10,7 @@ import { wakeLockSupported } from '../lib/wakelock.js'
 import { t, LANGS, INSTR_LANGS } from '../lib/i18n.js'
 import { DEMO, REPO } from '../lib/demo.js'
 import { MOBILE, shareExport, syncReminder } from '../lib/mobile.js'
+import { FUNNEL_ON } from '../lib/funnel.js'
 import { YOUTUBE_MEDIA } from '../lib/exercises.js'
 import { restorePurchases, manageSubscriptionUrl, isBillingAvailable, FALLBACK_PRICE } from '../lib/billing.js'
 import { loadStarterPlan, confirmSheet, importFromApp, paywallSheet } from '../sheets.jsx'
@@ -97,7 +98,11 @@ export default function Settings() {
     {/* ---------- account (demo and mobile builds have nothing to sign in to) ---------- */}
     <Section title={MOBILE ? t('Your data') : DEMO ? t('Demo') : t('Account')}>
       {MOBILE ? <>
-        <Row icon="lock" iconTint="var(--acc)" title={t('All data stays on this phone')} subtitle={t('No account, no cloud — back it up anytime with Export below.')} />
+        <Row icon="lock" iconTint="var(--acc)" title={t('Your workouts stay on this phone')} subtitle={t('No account, no cloud — back it up anytime with Export below.')} />
+        {FUNNEL_ON && <Row icon="chart" iconTint="var(--blue)" title={t('Anonymous usage counts')}
+          subtitle={t('Counts steps like “finished a workout” to improve the app. Nothing personal and none of your workout data.')}>
+          <Switch checked={!S.statsOff} onChange={v => update(s => { s.statsOff = !v })} />
+        </Row>}
         {YOUTUBE_MEDIA && (premium
           ? <Row icon="crown" iconTint="var(--acc)" title={t('VigorUp Premium')}
             subtitle={S.giftPremium ? t('Active — a gift, free forever.') : t('Active — manage or cancel anytime in Google Play.')}

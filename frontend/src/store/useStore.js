@@ -7,6 +7,7 @@ import { MOBILE, nativeLoad, nativeSave, syncReminder } from '../lib/mobile.js'
 import { initBilling, lapseUpdate } from '../lib/billing.js'
 import { isValidGiftCode } from '../lib/giftcodes.js'
 import { withDeviceLang } from '../lib/lang.js'
+import { track } from '../lib/funnel.js'
 
 const KEY = 'gym_state_v1'
 export const DEF = {
@@ -34,6 +35,8 @@ export const DEF = {
   langAuto: true,
   // The one-time "Premium" offer after a finished workout has been shown (sheets.jsx).
   postWorkoutOfferShown: false,
+  // Anonymous funnel counts (lib/funnel.js): which steps were already sent, and the opt-out.
+  funnel: {}, statsOff: false,
 }
 
 
@@ -222,6 +225,8 @@ export const useStore = create((set, get) => {
         // Only judge a lapse against the real profile (the file mirror may replace S just above).
         profileLoaded = true
         checkLapse()
+        // A brand-new install (nothing logged, never counted): the top of the funnel.
+        if (!hasData(get().S)) track(() => get().S, get().update, 'open')
         get().setGuest(true)
         syncReminder(get().S)
         await Promise.race([billingReady, new Promise(r => setTimeout(r, 2500))])

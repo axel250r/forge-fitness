@@ -656,4 +656,7 @@ export default {
   "{0} videos: isometric, pelvic floor and pregnancy": "{0} वीडियो: आइसोमेट्रिक, पेल्विक फ्लोर और गर्भावस्था",
   "Follow-along videos for isometric holds, pelvic floor and pregnancy. Each one opens straight in YouTube.": "आइसोमेट्रिक होल्ड, पेल्विक फ्लोर और गर्भावस्था के लिए साथ-साथ करने वाले वीडियो। हर वीडियो सीधे YouTube में खुलता है।",
   "1 week streak": "1 हफ़्ते की स्ट्रीक",
+  "Your workouts stay on this phone": "आपके वर्कआउट इसी फ़ोन पर रहते हैं",
+  "Anonymous usage counts": "गुमनाम उपयोग गिनती",
+  "Counts steps like “finished a workout” to improve the app. Nothing personal and none of your workout data.": "ऐप बेहतर बनाने के लिए “वर्कआउट पूरा किया” जैसे कदम गिनता है। कुछ भी निजी नहीं, आपके वर्कआउट का कोई डेटा नहीं।",
 }

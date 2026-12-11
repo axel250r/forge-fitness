@@ -12,6 +12,7 @@ import { starterRoutines, STARTER_PLANS } from './lib/starter.js'
 import { isLocked, isStarterPlanLocked } from './lib/paywall.js'
 import { purchase, restorePurchases, isBillingAvailable, FALLBACK_PRICE, PLAN_MONTHLY, PLAN_YEARLY, yearlySavingsPercent, yearlyPerMonth, formatLike } from './lib/billing.js'
 import { platesFor, DEFAULT_BAR } from './lib/plates.js'
+import { track } from './lib/funnel.js'
 import Media, { Thumb } from './components/Media.jsx'
 import Stepper from './components/Stepper.jsx'
 import Icon from './components/Icon.jsx'
@@ -30,6 +31,7 @@ const update = (...a) => useStore.getState().update(...a)
 const ui = () => useUI.getState()
 const toast = m => ui().toast(m)
 const snd = () => S().sound
+const count = (step, extra) => track(S, update, step, extra)
 
 /* ============================ custom confirm dialog ============================ */
 function ConfirmDialog({ title, message, confirmText, cancelText, danger, onConfirm, close }) {
@@ -103,10 +105,13 @@ function Paywall({ close, lapsed, afterWorkout }) {
   // guessing at a timeout.
   const pending = useRef(null)
 
+  useEffect(() => { if (!premium) count('paywall', { src: lapsed ? 'lapsed' : afterWorkout ? 'workout' : 'other' }) }, [])
+
   useEffect(() => {
     if (!premium || !pending.current) return
     const action = pending.current
     pending.current = null
+    if (action === 'subscribe') count('bought', { plan: chosen })
     close()
     toast(action === 'subscribe' ? t('Welcome to VigorUp Premium!') : t('Subscription restored.'))
   }, [premium])
@@ -125,6 +130,7 @@ function Paywall({ close, lapsed, afterWorkout }) {
 
   const subscribe = async () => {
     if (!isBillingAvailable()) { toast(t('Subscriptions are only available in the Play Store version of the app.')); return }
+    count('tap', { plan: chosen, trial })
     setBusy(true)
     pending.current = 'subscribe'
     try {
@@ -1140,6 +1146,7 @@ export const workoutCompleteSheet = () => ui().openSheet(close => <WorkoutComple
 
 function FinishSummary({ w, prs, e1prs = [], close }) {
   const st = useStore(s => s.S)
+  useEffect(() => { count('workout') }, [])
   return <div style={{ textAlign: 'center', padding: '8px 0' }}>
     <div style={{ fontSize: 44, display: 'flex', justifyContent: 'center', color: 'var(--acc)' }}><Icon name="trophy" /></div>
     <h3 style={{ margin: '8px 0' }}>{t('Workout complete!')}</h3>
