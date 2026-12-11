@@ -6,6 +6,7 @@ import { DEMO, DEMO_SEEDED } from '../lib/demo.js'
 import { MOBILE, nativeLoad, nativeSave, syncReminder } from '../lib/mobile.js'
 import { initBilling, lapseUpdate } from '../lib/billing.js'
 import { isValidGiftCode } from '../lib/giftcodes.js'
+import { withDeviceLang } from '../lib/lang.js'
 
 const KEY = 'gym_state_v1'
 export const DEF = {
@@ -27,15 +28,23 @@ export const DEF = {
   // ever had the subscription (trial included), and whether the notice for the current lapse
   // was already shown — so it shows once per lapse, never on every launch.
   hadPremium: false, lapseShown: false,
+  // true until the person picks a language in Settings: while it holds, an 'en' that is only the
+  // default is replaced by the phone's own language (see withDeviceLang). Before this existed,
+  // every new install opened in English even on a Spanish phone.
+  langAuto: true,
+  // The one-time "Premium" offer after a finished workout has been shown (sheets.jsx).
+  postWorkoutOfferShown: false,
 }
+
+
 const clone = o => JSON.parse(JSON.stringify(o))
 
 function loadState() {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return Object.assign(clone(DEF), JSON.parse(raw))
+    if (raw) return withDeviceLang(Object.assign(clone(DEF), JSON.parse(raw)))
   } catch (e) { /* ignore */ }
-  return clone(DEF)
+  return withDeviceLang(clone(DEF))
 }
 
 const hasData = st => !!((st.workouts || []).length || (st.routines || []).length || (st.bodyweight || []).length)
@@ -206,7 +215,7 @@ export const useStore = create((set, get) => {
         const saved = await nativeLoad()
         const S = get().S
         if (saved && (!hasData(S) || (saved._ts || 0) >= (S._ts || 0))) {
-          persist(Object.assign(clone(DEF), saved), false)
+          persist(withDeviceLang(Object.assign(clone(DEF), saved)), false)
         } else if (hasData(S)) {
           nativeSave(S)   // first run after an update from a file-less version: seed the mirror
         }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { planOf, recurringPhase, planPrices, yearlySavingsPercent, yearlyPerMonth, pickOffer, formatLike, lapseUpdate } from './billing.js'
+import { planOf, recurringPhase, planPrices, yearlySavingsPercent, yearlyPerMonth, pickOffer, formatLike, lapseUpdate, trialDaysOf } from './billing.js'
 
 const P = 'loadout_premium_monthly'
 const trial = { paymentMode: 'FreeTrial', price: '$0', priceMicros: 0, currency: 'CLP' }
@@ -196,5 +196,27 @@ describe('lapseUpdate ("Your Premium ended" notice)', () => {
   })
   it('re-arms after subscribing again, so a later lapse shows again', () => {
     expect(lapseUpdate({ ...fresh, hadPremium: true, lapseShown: true }, true, true)).toEqual({ hadPremium: true, lapseShown: false })
+  })
+})
+
+describe('planPrices trial info (paywall "Start your free trial")', () => {
+  const trial7 = { ...trial, billingPeriod: 'P7D' }
+  const mTrial7 = { id: `${P}@monthly@prueba-7-dias`, pricingPhases: [trial7, phase('$4.990', 4_990_000_000)] }
+  const yTrial1W = { id: `${P}@yearly@prueba-7-dias`, pricingPhases: [{ ...trial, billingPeriod: 'P1W' }, phase('$34.990', 34_990_000_000)] }
+  it('flags each plan whose offer starts with a free trial, with its length in days', () => {
+    const plans = planPrices({ offers: [yTrial1W, monthlyBase, mTrial7, yearlyBase], getOffer: () => monthlyBase })
+    expect(plans.monthly).toMatchObject({ price: '$4.990', trial: true, trialDays: 7 })
+    expect(plans.yearly).toMatchObject({ price: '$34.990', trial: true, trialDays: 7 })
+  })
+  it('says no trial when Play only returns the base plans (account already used its trial)', () => {
+    const plans = planPrices({ offers: [monthlyBase, yearlyBase], getOffer: () => monthlyBase })
+    expect(plans.monthly).toMatchObject({ trial: false, trialDays: null })
+    expect(plans.yearly).toMatchObject({ trial: false, trialDays: null })
+  })
+  it('keeps the trial flag but no number when the period is not whole days/weeks', () => {
+    expect(planPrices(both).monthly).toMatchObject({ trial: true, trialDays: null })
+    expect(trialDaysOf({ pricingPhases: [{ ...trial, billingPeriod: 'P1M' }] })).toBeNull()
+    expect(trialDaysOf({ pricingPhases: [{ ...trial, billingPeriod: 'P3D' }] })).toBe(3)
+    expect(trialDaysOf(undefined)).toBeNull()
   })
 })

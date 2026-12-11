@@ -70,9 +70,28 @@ const summary = phase => phase ? { price: phase.price, micros: phase.priceMicros
 // yearly plan only shows up once it's active in Play Console). If no offer carries the monthly
 // base-plan id, the monthly price is read off the very offer purchase('monthly') would order,
 // so the label and the charge can't disagree.
+//
+// Each plan also says whether buying it right now starts a free trial (`trial`, plus its length
+// in `trialDays` when Play's period converts cleanly to days). It's read off the exact offer
+// purchase() would order, and Play only returns a trial offer to an account still eligible for
+// one, so the paywall never promises a trial the person can't actually get.
 export function planPrices(product) {
   const monthly = recurringPhase(product, PLAN_MONTHLY) || summary(renewingPhase(pickOffer(product, PLAN_MONTHLY)))
-  return { monthly, yearly: recurringPhase(product, PLAN_YEARLY) }
+  return {
+    monthly: withTrial(monthly, pickOffer(product, PLAN_MONTHLY)),
+    yearly: withTrial(recurringPhase(product, PLAN_YEARLY), pickOffer(product, PLAN_YEARLY)),
+  }
+}
+const withTrial = (phase, offer) => phase && { ...phase, trial: hasTrial(offer), trialDays: trialDaysOf(offer) }
+
+// Length of an offer's free-trial phase in days, from Play's ISO 8601 period ("P7D", "P1W"), or
+// null when there's no trial or the period isn't a whole number of days/weeks (the paywall then
+// just says "free trial" without a number rather than guessing one).
+export function trialDaysOf(offer) {
+  const period = offer?.pricingPhases?.find(p => p.paymentMode === 'FreeTrial')?.billingPeriod
+  const m = /^P(\d+)([DW])$/.exec(period || '')
+  if (!m) return null
+  return Number(m[1]) * (m[2] === 'W' ? 7 : 1)
 }
 
 // Whole-percent saving of paying yearly vs twelve months, or null when either price is

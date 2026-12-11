@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
-import { EXDB, EXIDX, BODYPARTS, isCardio, isBodyweightEq, isHomeFriendly, allExercises, equipmentOf } from './lib/exercises.js'
+import { EXDB, EXIDX, BODYPARTS, isCardio, isBodyweightEq, isHomeFriendly, allExercises, equipmentOf, YOUTUBE_MEDIA } from './lib/exercises.js'
 import { fmtDate, fmtNum, fmtVol, fmtDur, durPart, todayISO, uid, exCount, DAYN, MONTHS_LONG, ACCENTS } from './lib/format.js'
 import { lastEntryFor, bestWeightFor, buildSets, effectiveRoutineId, workoutVolume, setsDone, setsDoneActive, lastBW, supersetUnits, unitOf, setLabel, defaultConfig, cleanupSg, modeOf, effortOf, isBw, isPerSide, sideReps } from './lib/history.js'
 import { beep, vibrate } from './lib/sound.js'
@@ -10,7 +10,7 @@ import { exSections, PRENATAL_SHORT } from './lib/extra-exercises.js'
 import { nav } from './lib/nav.js'
 import { starterRoutines, STARTER_PLANS } from './lib/starter.js'
 import { isLocked, isStarterPlanLocked } from './lib/paywall.js'
-import { purchase, restorePurchases, isBillingAvailable, FALLBACK_PRICE, PLAN_MONTHLY, PLAN_YEARLY, yearlySavingsPercent, yearlyPerMonth } from './lib/billing.js'
+import { purchase, restorePurchases, isBillingAvailable, FALLBACK_PRICE, PLAN_MONTHLY, PLAN_YEARLY, yearlySavingsPercent, yearlyPerMonth, formatLike } from './lib/billing.js'
 import { platesFor, DEFAULT_BAR } from './lib/plates.js'
 import Media, { Thumb } from './components/Media.jsx'
 import Stepper from './components/Stepper.jsx'
@@ -77,7 +77,7 @@ function StarterPlanPicker({ close }) {
 export const loadStarterPlan = () => ui().openSheet(close => <StarterPlanPicker close={close} />)
 
 /* ============================ paywall (VigorUp Premium) ============================ */
-function Paywall({ close, lapsed }) {
+function Paywall({ close, lapsed, afterWorkout }) {
   const [busy, setBusy] = useState(false)
   const premium = useStore(s => s.premium)
   const price = useStore(s => s.premiumPrice) || FALLBACK_PRICE
@@ -88,7 +88,13 @@ function Paywall({ close, lapsed }) {
   const [plan, setPlan] = useState(PLAN_YEARLY)
   const chosen = yearlyPrice ? plan : PLAN_MONTHLY
   const savings = yearlySavingsPercent(plans)
+  // Whether buying the chosen plan right now starts a free trial (only when Play offers one to
+  // this account — see planPrices), so the button can lead with it instead of the full price.
+  const chosenPlan = chosen === PLAN_YEARLY ? plans?.yearly : plans?.monthly
+  const trial = !!chosenPlan?.trial
+  const trialDays = chosenPlan?.trialDays || null
   const perMonth = yearlyPerMonth(plans)
+  const monthly12 = plans?.monthly?.micros && plans.monthly.price ? formatLike(plans.monthly.price, plans.monthly.micros / 1e6 * 12) : null
   // Which action we're waiting on billing to confirm, if any. Play Billing confirms a
   // purchase/restore through an async "productUpdated" event that can land a beat *after*
   // purchase()/restorePurchases() already resolved — checking `premium` synchronously right
@@ -159,18 +165,26 @@ function Paywall({ close, lapsed }) {
   return <>
     <div style={{ textAlign: 'center', padding: '4px 0 6px' }}>
       <div style={{ fontSize: 40, color: 'var(--acc)' }}><Icon name="crown" /></div>
-      <h3 style={{ marginTop: 8 }}>{lapsed ? t('Your VigorUp Premium has ended') : t('Unlock VigorUp Premium')}</h3>
+      <h3 style={{ marginTop: 8 }}>{lapsed ? t('Your VigorUp Premium has ended') : afterWorkout ? t('Great workout!') : t('Unlock VigorUp Premium')}</h3>
       <div className="muted small" style={{ margin: '8px 0 4px', lineHeight: 1.5 }}>
         {lapsed
           ? t('Your workouts and history are still here. Subscribe again to get back the full 1,324-exercise library with video demos and every starter plan.')
-          : t('Full access to the 1,324-exercise library with video demos, every starter plan, and everything still to come.')}
+          : afterWorkout
+            ? t('Take it further with VigorUp Premium: the full 1,324-exercise library with video demos and every starter plan.')
+            : t('Full access to the 1,324-exercise library with video demos, every starter plan, and everything still to come.')}
       </div>
     </div>
     {yearlyPrice && <div className="plan-opts" role="radiogroup" aria-label={t('Plan')}>
       <button role="radio" aria-checked={chosen === PLAN_YEARLY} className={'plan-opt' + (chosen === PLAN_YEARLY ? ' on' : '')} disabled={busy} onClick={() => setPlan(PLAN_YEARLY)}>
         <span className="plan-name">{t('Yearly')}{savings && <span className="tag acc nocap">{t('Save {0}%', savings)}</span>}</span>
         <span className="plan-price">{t('{0}/year', yearlyPrice)}</span>
-        {perMonth && <span className="plan-sub">{t('About {0}/month', perMonth)}</span>}
+        {/* Real anchor, not an invented "old price": what twelve months of the monthly plan
+            actually cost, shown only when yearly is genuinely cheaper (savings). On its own line
+            so a long store-formatted price never pushes the yearly price out of the card. */}
+        {(perMonth || (savings && monthly12)) && <span className="plan-sub">
+          {savings && monthly12 && <><s>{monthly12}</s>{perMonth ? ' · ' : ''}</>}
+          {perMonth && t('About {0}/month', perMonth)}
+        </span>}
       </button>
       <button role="radio" aria-checked={chosen === PLAN_MONTHLY} className={'plan-opt' + (chosen === PLAN_MONTHLY ? ' on' : '')} disabled={busy} onClick={() => setPlan(PLAN_MONTHLY)}>
         <span className="plan-name">{t('Monthly')}</span>
@@ -178,8 +192,17 @@ function Paywall({ close, lapsed }) {
       </button>
     </div>}
     <Button variant="primary" icon="crown" disabled={busy} onClick={subscribe}>
-      {busy ? t('Processing…') : chosen === PLAN_YEARLY ? t('Subscribe — {0}/year', yearlyPrice) : t('Subscribe — {0}/month', price)}
+      {busy ? t('Processing…')
+        : trial ? (trialDays ? t('Start your {0}-day free trial', trialDays) : t('Start your free trial'))
+        : chosen === PLAN_YEARLY ? t('Subscribe — {0}/year', yearlyPrice) : t('Subscribe — {0}/month', price)}
     </Button>
+    {/* Play's subscription policy: say what it costs once any trial ends and that it renews on
+        its own, right where the person commits — not only in Google's own payment sheet. */}
+    <div className="muted small" style={{ textAlign: 'center', marginTop: 8, lineHeight: 1.45 }}>
+      {trial
+        ? (chosen === PLAN_YEARLY ? t('Then {0}/year. Renews automatically, cancel anytime in Google Play.', yearlyPrice) : t('Then {0}/month. Renews automatically, cancel anytime in Google Play.', price))
+        : t('Renews automatically, cancel anytime in Google Play.')}
+    </div>
     <div style={{ height: 8 }} />
     <Button variant="ghost" className="dim" disabled={busy} onClick={close}>{t('Maybe later')}</Button>
     <button className="helptip-link" style={{ display: 'block', margin: '14px auto 0' }} disabled={busy} onClick={restore}>
@@ -189,7 +212,18 @@ function Paywall({ close, lapsed }) {
 }
 // `lapsed`: shown once, unprompted, when a subscription or free trial this profile had has ended
 // (useStore premiumLapsed) — same sheet, worded as "it ended" instead of a cold pitch.
-export const paywallSheet = ({ lapsed = false } = {}) => ui().openSheet(close => <Paywall close={close} lapsed={lapsed} />, { kind: 'center' })
+export const paywallSheet = ({ lapsed = false, afterWorkout = false } = {}) => ui().openSheet(close => <Paywall close={close} lapsed={lapsed} afterWorkout={afterWorkout} />, { kind: 'center' })
+
+// Offered once, unprompted, right after a finished workout — the moment someone has just seen
+// the app work for them. Before this, Premium only ever appeared when tapping something locked,
+// so people sticking to the free plan never learned what it included (or that it starts with a
+// free trial). Never for subscribers/gifted people, and never on builds that don't sell.
+function offerPremiumAfterWorkout() {
+  const st = S()
+  if (!YOUTUBE_MEDIA || useStore.getState().premium || st.postWorkoutOfferShown) return
+  update(s => { s.postWorkoutOfferShown = true })
+  setTimeout(() => paywallSheet({ afterWorkout: true }), 450)
+}
 
 /* ============================ plate calculator ============================ */
 // What to load per side for a target total — greedy from the biggest plate down, the way
@@ -1122,7 +1156,7 @@ function FinishSummary({ w, prs, e1prs = [], close }) {
     <h4 className="sec" style={{ textAlign: 'left' }}>{t('What you just trained')}</h4>
     <BodyMap load={loadOfWorkouts([w])} body={st.body} />
     <div style={{ height: 14 }} />
-    <Button variant="primary" onClick={() => { close(); nav('/home') }}>{t('Nice!')}</Button>
+    <Button variant="primary" onClick={() => { close(); nav('/home'); offerPremiumAfterWorkout() }}>{t('Nice!')}</Button>
   </div>
 }
 export function finishWorkout() {
