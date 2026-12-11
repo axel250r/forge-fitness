@@ -9,7 +9,7 @@ import { t, instrFor, descFor, hasOwnTranslation, getLang, INSTR_LANGS } from '.
 import { exSections, PRENATAL_SHORT } from './lib/extra-exercises.js'
 import { nav } from './lib/nav.js'
 import { starterRoutines, STARTER_PLANS } from './lib/starter.js'
-import { isLocked, isStarterPlanLocked } from './lib/paywall.js'
+import { isLocked, isStarterPlanLocked, freeFirst } from './lib/paywall.js'
 import { purchase, restorePurchases, isBillingAvailable, FALLBACK_PRICE, PLAN_MONTHLY, PLAN_YEARLY, yearlySavingsPercent, yearlyPerMonth, formatLike } from './lib/billing.js'
 import { platesFor, DEFAULT_BAR } from './lib/plates.js'
 import { track } from './lib/funnel.js'
@@ -658,7 +658,7 @@ function ExercisePicker({ onPick, close }) {
   const eqOpts = equipmentOf(base)
   // Drop the equipment filter if the search narrowed it away, so you never hit a dead end.
   const eqOn = eqOpts.includes(eq) ? eq : ''
-  const f = eqOn ? base.filter(e => e.eq === eqOn) : base
+  const f = freeFirst(eqOn ? base.filter(e => e.eq === eqOn) : base)
   const chosenCount = Object.keys(usage).length
   return <>
     <h3>{t('Add exercise')}</h3>

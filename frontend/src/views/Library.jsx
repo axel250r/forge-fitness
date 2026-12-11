@@ -7,7 +7,7 @@ import { fmtNum } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
 import { Thumb } from '../components/Media.jsx'
 import { exerciseDetailSheet, addToRoutineSheet, customExSheet, paywallSheet } from '../sheets.jsx'
-import { isLocked } from '../lib/paywall.js'
+import { isLocked, freeFirst } from '../lib/paywall.js'
 import { SECTIONS, SECTION_OF_FOCUS, exSections } from '../lib/extra-exercises.js'
 import { SPECIAL_SESSIONS } from '../lib/quick-sessions.js'
 import SectionNotice from '../components/SectionNotice.jsx'
@@ -32,7 +32,7 @@ export default function Library() {
   const eqOpts = equipmentOf(base)
   // Drop the equipment filter if the search narrowed it away, so you never hit a dead end.
   const eqOn = eqOpts.includes(eq) ? eq : ''
-  const f = eqOn ? base.filter(e => e.eq === eqOn) : base
+  const f = freeFirst(eqOn ? base.filter(e => e.eq === eqOn) : base)
   // The guided videos of the open section, one tap away from its exercises.
   const secFocus = Object.keys(SECTION_OF_FOCUS).find(k => SECTION_OF_FOCUS[k] === sec)
   const secSessions = secFocus ? SPECIAL_SESSIONS.filter(s => s.focus === secFocus) : []

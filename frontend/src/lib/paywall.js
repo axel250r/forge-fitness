@@ -46,6 +46,10 @@ export const FREE_EXERCISE_IDS = new Set([
 // remove/skip path underneath, which the locked-teaser card doesn't offer.
 export const isFreeExercise = ex => !YOUTUBE_MEDIA || premium || !!ex.custom || !!ex.missing || FREE_EXERCISE_IDS.has(ex.id)
 export const isLocked = ex => !isFreeExercise(ex)
+// Free exercises first, everything else in its existing order (sort is stable). Without this a
+// free user's first screens of any list were all locked — the free ones sat alphabetically among
+// 1,300+ Premium rows, so the app looked like it had nothing to use.
+export const freeFirst = list => (YOUTUBE_MEDIA && !premium) ? [...list].sort((a, b) => isLocked(a) - isLocked(b)) : list
 
 // Starter plans (lib/starter.js) that stay fully within the free set. Others are previewable
 // but locked — loading one shows the paywall instead.
