@@ -4,7 +4,7 @@ import { useStore } from '../store/useStore.js'
 import { effectiveRoutine, effectiveRoutineId, streakWeeks, lastBW, setsDoneActive } from '../lib/history.js'
 import { fmtNum, fmtDate, todayISO, isoOf, weekKey, DAYS } from '../lib/format.js'
 import { t, dateLocale } from '../lib/i18n.js'
-import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, startFlow, loadStarterPlan, bwDeltaColor } from '../sheets.jsx'
+import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, startFlow, loadStarterPlan, startFirstWorkout, bwDeltaColor } from '../sheets.jsx'
 import LineChart from '../components/LineChart.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button } from '../components/ui.jsx'
@@ -82,9 +82,18 @@ export default function Home() {
           <span className="lrow-i"><Icon name="sparkles" /></span>
           <div className="big" style={{ fontSize: 22 }}>{t('Welcome!')}</div>
         </div>
-        <div className="muted small" style={{ marginBottom: 12 }}>{t('Set up your weekly routine to get going — or load a ready-made Push / Pull / Legs plan.')}</div>
-        <Button variant="primary" icon="sparkles" onClick={loadStarterPlan}>{t('Load starter plan')}</Button>
-        <div style={{ height: 8 }} /><Button onClick={() => nav('/plan')}>{t('Build my own plan')}</Button>
+        {/* Nobody has trained yet: the fastest way in is one tap to a real, free workout today.
+            Picking or building a plan is still there, just no longer the first thing asked. */}
+        {!S.workouts.length ? <>
+          <div className="muted small" style={{ marginBottom: 12 }}>{t('Your first workout is ready: a full-body session with 6 basic exercises. The weights go up on their own as you get stronger.')}</div>
+          <Button variant="primary" icon="play" onClick={startFirstWorkout}>{t('Start my first workout')}</Button>
+          <div style={{ height: 8 }} /><Button icon="sparkles" onClick={loadStarterPlan}>{t('Choose another plan')}</Button>
+          <div style={{ height: 8 }} /><Button variant="ghost" className="dim" onClick={() => nav('/plan')}>{t('Build my own plan')}</Button>
+        </> : <>
+          <div className="muted small" style={{ marginBottom: 12 }}>{t('Set up your weekly routine to get going — or load a ready-made Push / Pull / Legs plan.')}</div>
+          <Button variant="primary" icon="sparkles" onClick={loadStarterPlan}>{t('Load starter plan')}</Button>
+          <div style={{ height: 8 }} /><Button onClick={() => nav('/plan')}>{t('Build my own plan')}</Button>
+        </>}
       </div>
     )}
 

@@ -49,14 +49,24 @@ export function confirmSheet(opts) {
 }
 
 /* ============================ starter plan ============================ */
-function applyStarterPlan(key) {
+function applyStarterPlan(key, { quiet = false } = {}) {
   const plan = STARTER_PLANS[key]
   const { routines, week } = plan.build()
   update(st => {
     st.routines.push(...routines)
     Object.entries(week).forEach(([day, id]) => { st.week[day] = id })
+    // Someone who hasn't trained yet shouldn't load a Mon/Wed/Fri plan on a Thursday and be
+    // told "Rest day" — the first session is planned for today, whatever the weekday.
+    const today = todayISO()
+    if (!st.workouts.length && !effectiveRoutineId(st, today)) st.dayPlan[today] = routines[0].id
   })
-  toast(t('{0} loaded', t(plan.label)))
+  if (!quiet) toast(t('{0} loaded', t(plan.label)))
+  return routines[0]
+}
+// The first-run shortcut: the free Full Body plan, loaded and started in one tap.
+export function startFirstWorkout() {
+  const r = applyStarterPlan('fullBody', { quiet: true })
+  startFlow(r.id)
 }
 
 function StarterPlanPicker({ close }) {
