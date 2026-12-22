@@ -10,6 +10,7 @@ import { exSections, PRENATAL_SHORT } from './lib/extra-exercises.js'
 import { nav } from './lib/nav.js'
 import { starterRoutines, STARTER_PLANS } from './lib/starter.js'
 import { isLocked, isStarterPlanLocked, freeFirst } from './lib/paywall.js'
+import { askReview } from './lib/review.js'
 import { purchase, restorePurchases, isBillingAvailable, FALLBACK_PRICE, PLAN_MONTHLY, PLAN_YEARLY, yearlySavingsPercent, yearlyPerMonth, formatLike } from './lib/billing.js'
 import { platesFor, DEFAULT_BAR } from './lib/plates.js'
 import { track } from './lib/funnel.js'
@@ -234,11 +235,13 @@ export const paywallSheet = ({ lapsed = false, afterWorkout = false } = {}) => u
 // the app work for them. Before this, Premium only ever appeared when tapping something locked,
 // so people sticking to the free plan never learned what it included (or that it starts with a
 // free trial). Never for subscribers/gifted people, and never on builds that don't sell.
+// Returns whether the offer was shown, so the post-workout rating request can stay out of its way.
 function offerPremiumAfterWorkout() {
   const st = S()
-  if (!YOUTUBE_MEDIA || useStore.getState().premium || st.postWorkoutOfferShown) return
+  if (!YOUTUBE_MEDIA || useStore.getState().premium || st.postWorkoutOfferShown) return false
   update(s => { s.postWorkoutOfferShown = true })
   setTimeout(() => paywallSheet({ afterWorkout: true }), 450)
+  return true
 }
 
 /* ============================ plate calculator ============================ */
@@ -1173,7 +1176,7 @@ function FinishSummary({ w, prs, e1prs = [], close }) {
     <h4 className="sec" style={{ textAlign: 'left' }}>{t('What you just trained')}</h4>
     <BodyMap load={loadOfWorkouts([w])} body={st.body} />
     <div style={{ height: 14 }} />
-    <Button variant="primary" onClick={() => { close(); nav('/home'); offerPremiumAfterWorkout() }}>{t('Nice!')}</Button>
+    <Button variant="primary" onClick={() => { close(); nav('/home'); if (!offerPremiumAfterWorkout()) askReview(S, update) }}>{t('Nice!')}</Button>
   </div>
 }
 export function finishWorkout() {

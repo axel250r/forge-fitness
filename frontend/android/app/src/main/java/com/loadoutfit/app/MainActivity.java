@@ -28,6 +28,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(ReviewPlugin.class);   // local plugins must be registered before super.onCreate
         super.onCreate(savedInstanceState);
         // After super.onCreate: BridgeActivity swaps the splash (launch) theme for the app theme
         // there; enabling edge-to-edge before it inflated the window with the launch theme and
