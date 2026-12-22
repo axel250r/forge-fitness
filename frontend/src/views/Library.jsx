@@ -4,7 +4,7 @@ import { useStore } from '../store/useStore.js'
 import { EXDB, BODYPARTS, allExercises, equipmentOf, isHomeFriendly, YOUTUBE_MEDIA } from '../lib/exercises.js'
 import { bestWeightFor } from '../lib/history.js'
 import { fmtNum } from '../lib/format.js'
-import { t } from '../lib/i18n.js'
+import { t, nameFor, matchesSearch } from '../lib/i18n.js'
 import { Thumb } from '../components/Media.jsx'
 import { exerciseDetailSheet, addToRoutineSheet, customExSheet, paywallSheet } from '../sheets.jsx'
 import { isLocked, freeFirst } from '../lib/paywall.js'
@@ -28,7 +28,7 @@ export default function Library() {
   const ql = q.toLowerCase().trim()
   const atHome = S.place === 'home'
   const all = allExercises(S)
-  const base = all.filter(e => (!bp || e.bp === bp) && (!sec || exSections(e).includes(sec)) && (!atHome || isHomeFriendly(e)) && (!ql || e.n.toLowerCase().includes(ql) || e.tg.includes(ql) || e.eq.includes(ql) || (e.desc || '').toLowerCase().includes(ql)))
+  const base = all.filter(e => (!bp || e.bp === bp) && (!sec || exSections(e).includes(sec)) && (!atHome || isHomeFriendly(e)) && matchesSearch(e, ql))
   const eqOpts = equipmentOf(base)
   // Drop the equipment filter if the search narrowed it away, so you never hit a dead end.
   const eqOn = eqOpts.includes(eq) ? eq : ''
@@ -76,7 +76,7 @@ export default function Library() {
         const locked = isLocked(e)
         return <div key={e.id} className="item" onClick={() => exerciseDetailSheet(e)}>
           <Thumb ex={e} />
-          <div className="grow"><div className="tt capitalize">{e.n}</div><div className="ss capitalize">{t(e.tg || e.bp)} · {t(e.eq)}</div></div>
+          <div className="grow"><div className="tt capitalize">{nameFor(e)}</div><div className="ss capitalize">{t(e.tg || e.bp)} · {t(e.eq)}</div></div>
           {best > 0 && <span className="tag acc">{fmtNum(best)}</span>}
           {locked
             ? <Button size="sm" variant="tinted" icon="lock" onClick={ev => { ev.stopPropagation(); paywallSheet() }}>{t('Premium')}</Button>

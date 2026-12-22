@@ -21,12 +21,14 @@ const localePacks = import.meta.glob('../locales/*.js')
 const instrPacks = import.meta.glob('../instr/*.js')
 // Translations of VigorUp's own exercises (lib/extra-exercises.js) for every language except
 // English (the source) and Spanish (kept inline in ex.i18n.es), one lazy file per language.
+const namePacks = import.meta.glob('../names/*.js')
 const extraPacks = import.meta.glob('../extra-i18n/*.js')
 
 let lang = 'en'
 let dict = {}
 let instr = null            // { exId: [steps] } for the current language, null = English
 let extra = null            // { exId: { st, desc } } for VigorUp's own exercises, null = none
+let names = null            // { exId: name } for the current language, null = English
 let version = 0
 const subs = new Set()
 const notify = () => { version++; subs.forEach(f => f()) }
@@ -46,6 +48,19 @@ export function t(s, ...args) {
 const ownFor = ex => (extra && extra[ex.id]) || (ex.i18n && ex.i18n[lang]) || null
 export const hasOwnTranslation = ex => !!ownFor(ex)
 export const instrFor = ex => (instr && instr[ex.id]) || ownFor(ex)?.st || ex.st || []
+// First letter up, for tags whose layout rules out ::first-letter.
+export const cap = s => s.charAt(0).toUpperCase() + s.slice(1)
+// Exercise name in the current language; English when there is no pack (or a custom exercise).
+export const nameFor = ex => (names && names[ex.id]) || ex.n
+// Search text without case or accents, so "press frances" finds "Press francés".
+const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+// Every typed word must appear in the translated or English name, muscle, equipment or note.
+export function matchesSearch(ex, query) {
+  const words = fold(query).split(/\s+/).filter(Boolean)
+  if (!words.length) return true
+  const text = fold([nameFor(ex), ex.n, ex.tg, t(ex.tg), ex.eq, t(ex.eq), ex.desc].join(' '))
+  return words.every(w => text.includes(w))
+}
 export const descFor = ex => ownFor(ex)?.desc || ex.desc || ''
 
 export async function setLang(l) {
@@ -60,6 +75,10 @@ export async function setLang(l) {
     const pack = extraPacks['../extra-i18n/' + l + '.js']
     extra = pack ? (await pack()).default : null
   } catch (e) { extra = null }
+  try {
+    const pack = namePacks['../names/' + l + '.js']
+    names = pack ? (await pack()).default : null
+  } catch (e) { names = null }
   notify()
 }
 

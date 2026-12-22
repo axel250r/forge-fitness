@@ -156,6 +156,10 @@ button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp butto
 .small{font-size:13px;line-height:1.38}
 .accent{color:var(--acc)}
 .capitalize{text-transform:capitalize}
+/* Title Case is an English habit: in Spanish only the first letter goes up. !important because
+   the component rules below set their own capitalize. */
+:root[lang="es"] .capitalize, :root[lang="es"] .tag, :root[lang="es"] .chip, :root[lang="es"] #timer .lbl, :root[lang="es"] .today-row .ttl{text-transform:none!important}
+:root[lang="es"] .capitalize::first-letter, :root[lang="es"] .tag::first-letter, :root[lang="es"] .chip::first-letter, :root[lang="es"] #timer .lbl::first-letter, :root[lang="es"] .today-row .ttl::first-letter{text-transform:uppercase}
 /* exercise names and body-part/equipment terms arrive lowercase from the dataset,
    so tags and chips capitalise by default. Anything that is a unit or a sentence opts
    back out — blanket-capitalising turned "60 kg" into "60 Kg" and a whole hint into
@@ -267,7 +271,11 @@ h4.sec{
 .btn.primary:active{background:var(--acc-2)}
 .btn.tinted{background:var(--acc-soft);color:var(--acc)}
 .btn.danger{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
-.btn.ghost,.btn.plain{background:none;color:var(--acc);font-weight:400}
+/* Green is for the one thing to do next (.primary) and for state. Secondary actions stay
+   neutral, or nothing on the screen stands out. */
+.btn.ghost,.btn.plain{background:none;color:var(--label);font-weight:500}
+.btn.plain .icn{color:var(--label-2)}
+.btn.dim{color:var(--label-2)}
 .btn.ghost:active,.btn.plain:active{background:var(--surface-2)}
 .btn.sm{padding:8px 14px;width:auto;font-size:15px;border-radius:var(--r-sm);gap:5px}
 .btn.sm .icn{font-size:16px}
@@ -306,7 +314,7 @@ h4.sec{
 }
 #tabbar button.start:active .cir{transform:scale(.93)}
 #tabbar button.start .cir .icn{font-size:26px;--icon-stroke:2;color:inherit;opacity:1}
-#tabbar button.start span{color:var(--acc);font-weight:600}
+#tabbar button.start span{font-weight:600}
 /* `.cir` is itself a <span>, so the label rules above and below reach it too and
    outrank the `.cir` block — which is how the running state ended up painting an
    orange play glyph onto an orange disc. Both states restate their own colour.
@@ -390,7 +398,7 @@ h4.sec{
   letter-spacing:-.006em;transition:background var(--fast),color var(--fast);
 }
 .chip:active{background:var(--surface-2)}
-.chip.on{background:var(--acc);color:var(--on-acc);font-weight:500}
+.chip.on{background:var(--label);color:var(--bg);font-weight:600}
 
 /* =========================== CONTROLS ==================================== */
 

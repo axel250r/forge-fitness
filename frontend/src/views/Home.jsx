@@ -3,13 +3,19 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { effectiveRoutine, effectiveRoutineId, streakWeeks, lastBW, setsDoneActive } from '../lib/history.js'
 import { fmtNum, fmtDate, todayISO, isoOf, weekKey, DAYS } from '../lib/format.js'
-import { t, dateLocale } from '../lib/i18n.js'
+import { t, nameFor, dateLocale } from '../lib/i18n.js'
 import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, startFlow, loadStarterPlan, startFirstWorkout, bwDeltaColor } from '../sheets.jsx'
 import LineChart from '../components/LineChart.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button } from '../components/ui.jsx'
 import { glyphOf } from '../lib/glyphs.js'
+import { Thumb } from '../components/Media.jsx'
+import { EXIDX } from '../lib/exercises.js'
+import { STARTER_PLANS } from '../lib/starter.js'
 import HelpTip from '../components/HelpTip.jsx'
+
+// What the one-tap first workout contains, shown before asking anyone to start it.
+const FIRST_WORKOUT = STARTER_PLANS.fullBody.build().routines[0].ex
 
 // Home = what to do now + a quick glance. Deep charts & history live in Stats.
 export default function Home() {
@@ -46,12 +52,16 @@ export default function Home() {
   // today's session shown right under the week strip
   const onToday = () => { if (S.active) nav('/workout'); else if (routine) startFlow(routine.id); else dayOverrideSheet(todayISO()) }
 
+  // Brand-new profile: an empty calendar, a "Rest day" and a zero streak say nothing yet, so
+  // the first screen is only the first workout. Everything else appears once there is a plan.
+  const fresh = !S.routines.length && !S.active && !S.workouts.length
+
   return <div className="narrow">
     <div className="hdr">
       <div><h1>{user ? t('Hi {0}', user.name) : 'VigorUp'}</h1><div className="sub">{today.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}</div></div>
       <button className="iconbtn" onClick={() => nav('/settings')} aria-label={t('Settings')}><Icon name="gear" /></button>
     </div>
-    <HelpTip id="home" text="This is your week at a glance. Tap Start to train today’s routine, or log your body weight below to track it over time." />
+    {!fresh && <><HelpTip id="home" text="This is your week at a glance. Tap Start to train today’s routine, or log your body weight below to track it over time." />
 
     <div className="card">
       <div className="row between" style={{ marginBottom: 8 }}>
@@ -74,7 +84,7 @@ export default function Home() {
           : routine ? <span className="tag acc">{t('Start')}</span>
           : <Icon name="plus" className="chev" />}
       </div>
-    </div>
+    </div></>}
 
     {!S.routines.length && !S.active && (
       <div className="card">
@@ -86,7 +96,13 @@ export default function Home() {
             Picking or building a plan is still there, just no longer the first thing asked. */}
         {!S.workouts.length ? <>
           <div className="muted small" style={{ marginBottom: 12 }}>{t('Your first workout is ready: a full-body session with 6 basic exercises. The weights go up on their own as you get stronger.')}</div>
-          <Button variant="primary" icon="play" onClick={startFirstWorkout}>{t('Start my first workout')}</Button>
+          <Button variant="primary" onClick={startFirstWorkout}>{t('Start my first workout')}</Button>
+          <div className="list" style={{ margin: '14px 0 6px' }}>
+            {FIRST_WORKOUT.map(e => <div key={e.id} className="row" style={{ gap: 12, padding: '5px 0' }}>
+              <Thumb ex={EXIDX[e.id]} />
+              <div className="grow"><div className="tt capitalize">{nameFor(EXIDX[e.id])}</div><div className="muted small">{e.sets} × {e.reps}</div></div>
+            </div>)}
+          </div>
           <div style={{ height: 8 }} /><Button icon="sparkles" onClick={loadStarterPlan}>{t('Choose another plan')}</Button>
           <div style={{ height: 8 }} /><Button variant="ghost" className="dim" onClick={() => nav('/plan')}>{t('Build my own plan')}</Button>
         </> : <>
@@ -97,7 +113,7 @@ export default function Home() {
       </div>
     )}
 
-    <div className="card">
+    {!fresh && <><div className="card">
       <div className="row between" style={{ marginBottom: 6 }}>
         <h2 style={{ margin: 0 }}>{t('Body weight')}</h2>
         <div className="row" style={{ gap: 8 }}>
@@ -138,6 +154,6 @@ export default function Home() {
         </div>
         <Icon name="calendar" className="chev" style={{ fontSize: 20 }} />
       </div>
-    </div>
+    </div></>}
   </div>
 }
