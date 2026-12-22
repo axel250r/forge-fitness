@@ -11,6 +11,7 @@ export default {
   "Your VigorUp Premium has ended": "VigorUp Premium'un sona erdi",
   "Your workouts and history are still here. Subscribe again to get back the full 1,324-exercise library with video demos and every starter plan.": "Antrenmanların ve geçmişin hâlâ burada. Tanıtım videolu 1.324 egzersizlik kütüphanenin tamamına ve tüm başlangıç planlarına yeniden erişmek için tekrar abone ol.",
   "Start your {0}-day free trial": "{0} günlük ücretsiz denemeyi başlat",
+  "Start your 1-month free trial": "1 aylık ücretsiz denemeyi başlat",
   "Start your free trial": "Ücretsiz denemeyi başlat",
   "Then {0}/year. Renews automatically, cancel anytime in Google Play.": "Sonra yıllık {0}. Otomatik yenilenir, Google Play'den istediğin zaman iptal et.",
   "Then {0}/month. Renews automatically, cancel anytime in Google Play.": "Sonra aylık {0}. Otomatik yenilenir, Google Play'den istediğin zaman iptal et.",

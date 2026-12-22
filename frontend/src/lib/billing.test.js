@@ -216,6 +216,8 @@ describe('planPrices trial info (paywall "Start your free trial")', () => {
   it('keeps the trial flag but no number when the period is not whole days/weeks', () => {
     expect(planPrices(both).monthly).toMatchObject({ trial: true, trialDays: null })
     expect(trialDaysOf({ pricingPhases: [{ ...trial, billingPeriod: 'P1M' }] })).toBeNull()
+    const month = { offers: [{ ...monthlyTrial, pricingPhases: [{ ...trial, billingPeriod: 'P1M' }, monthlyTrial.pricingPhases[1]] }] }
+    expect(planPrices(month).monthly).toMatchObject({ trial: true, trialDays: null, trialMonth: true })
     expect(trialDaysOf({ pricingPhases: [{ ...trial, billingPeriod: 'P3D' }] })).toBe(3)
     expect(trialDaysOf(undefined)).toBeNull()
   })

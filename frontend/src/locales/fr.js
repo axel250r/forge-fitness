@@ -11,6 +11,7 @@ export default {
   "Your VigorUp Premium has ended": "Votre VigorUp Premium est terminé",
   "Your workouts and history are still here. Subscribe again to get back the full 1,324-exercise library with video demos and every starter plan.": "Vos séances et votre historique sont toujours là. Abonnez-vous à nouveau pour retrouver la bibliothèque complète de 1 324 exercices avec vidéos de démonstration et tous les plans de départ.",
   "Start your {0}-day free trial": "Commencer {0} jours gratuits",
+  "Start your 1-month free trial": "Commencer 1 mois gratuit",
   "Start your free trial": "Commencer l’essai gratuit",
   "Then {0}/year. Renews automatically, cancel anytime in Google Play.": "Ensuite {0}/an. Renouvellement automatique, résiliable à tout moment dans Google Play.",
   "Then {0}/month. Renews automatically, cancel anytime in Google Play.": "Ensuite {0}/mois. Renouvellement automatique, résiliable à tout moment dans Google Play.",

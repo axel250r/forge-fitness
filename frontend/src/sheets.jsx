@@ -106,6 +106,7 @@ function Paywall({ close, lapsed, afterWorkout }) {
   const chosenPlan = chosen === PLAN_YEARLY ? plans?.yearly : plans?.monthly
   const trial = !!chosenPlan?.trial
   const trialDays = chosenPlan?.trialDays || null
+  const trialMonth = !!chosenPlan?.trialMonth
   const perMonth = yearlyPerMonth(plans)
   const monthly12 = plans?.monthly?.micros && plans.monthly.price ? formatLike(plans.monthly.price, plans.monthly.micros / 1e6 * 12) : null
   // Which action we're waiting on billing to confirm, if any. Play Billing confirms a
@@ -210,7 +211,7 @@ function Paywall({ close, lapsed, afterWorkout }) {
     </div>}
     <Button variant="primary" icon="crown" disabled={busy} onClick={subscribe}>
       {busy ? t('Processing…')
-        : trial ? (trialDays ? t('Start your {0}-day free trial', trialDays) : t('Start your free trial'))
+        : trial ? (trialMonth ? t('Start your 1-month free trial') : trialDays ? t('Start your {0}-day free trial', trialDays) : t('Start your free trial'))
         : chosen === PLAN_YEARLY ? t('Subscribe — {0}/year', yearlyPrice) : t('Subscribe — {0}/month', price)}
     </Button>
     {/* Play's subscription policy: say what it costs once any trial ends and that it renews on

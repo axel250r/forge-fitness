@@ -17,7 +17,7 @@ export const PACKAGE_ID = 'com.loadoutfit.app'
 // store-localized price — practically never seen (boot() waits on that query). Keep roughly in
 // step with the CLP price set in Play Console so the flash isn't jarring; nothing charges from
 // this value.
-export const FALLBACK_PRICE = '$4.990'
+export const FALLBACK_PRICE = '$1.990'
 
 // The plugin only exists in the native Capacitor/Android build (window.CdvPurchase is never
 // defined in the browser or the self-hosted web build) — every export here is a safe no-op
@@ -28,7 +28,7 @@ let owned = false
 let ready = false
 let plans = null
 
-// One Play product, two base plans: the monthly one (with a 7-day free-trial offer) and the
+// One Play product, two base plans: the monthly one (with a 1-month free-trial offer) and the
 // yearly one (same trial offer). The plugin names every offer "<product>@<basePlan>" or
 // "<product>@<basePlan>@<offerId>", so the base plan is the second segment.
 export const PLAN_MONTHLY = 'monthly'
@@ -82,7 +82,7 @@ export function planPrices(product) {
     yearly: withTrial(recurringPhase(product, PLAN_YEARLY), pickOffer(product, PLAN_YEARLY)),
   }
 }
-const withTrial = (phase, offer) => phase && { ...phase, trial: hasTrial(offer), trialDays: trialDaysOf(offer) }
+const withTrial = (phase, offer) => phase && { ...phase, trial: hasTrial(offer), trialDays: trialDaysOf(offer), trialMonth: isMonthTrial(offer) }
 
 // Length of an offer's free-trial phase in days, from Play's ISO 8601 period ("P7D", "P1W"), or
 // null when there's no trial or the period isn't a whole number of days/weeks (the paywall then
@@ -93,6 +93,10 @@ export function trialDaysOf(offer) {
   if (!m) return null
   return Number(m[1]) * (m[2] === 'W' ? 7 : 1)
 }
+
+// A trial of exactly one calendar month ("P1M") isn't a fixed number of days, so the paywall
+// words it as "1 month" instead of converting it.
+const isMonthTrial = offer => offer?.pricingPhases?.find(p => p.paymentMode === 'FreeTrial')?.billingPeriod === 'P1M'
 
 // Whole-percent saving of paying yearly vs twelve months, or null when either price is
 // unknown (micros 0) or the yearly plan isn't actually cheaper.

@@ -11,6 +11,7 @@ export default {
   "Your VigorUp Premium has ended": "你的 VigorUp 高级版已到期",
   "Your workouts and history are still here. Subscribe again to get back the full 1,324-exercise library with video demos and every starter plan.": "你的训练和历史记录都还在。重新订阅即可再次使用包含 1,324 个动作及演示视频的完整题库和全部入门计划。",
   "Start your {0}-day free trial": "开始 {0} 天免费试用",
+  "Start your 1-month free trial": "开始 1 个月免费试用",
   "Start your free trial": "开始免费试用",
   "Then {0}/year. Renews automatically, cancel anytime in Google Play.": "之后 {0}/年。自动续订，可随时在 Google Play 中取消。",
   "Then {0}/month. Renews automatically, cancel anytime in Google Play.": "之后 {0}/月。自动续订，可随时在 Google Play 中取消。",
