@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.webkit.WebView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.SystemBarStyle;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -29,6 +30,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(ReviewPlugin.class);   // local plugins must be registered before super.onCreate
+        registerPlugin(DevicePlugin.class);
         super.onCreate(savedInstanceState);
         // After super.onCreate: BridgeActivity swaps the splash (launch) theme for the app theme
         // there; enabling edge-to-edge before it inflated the window with the launch theme and
@@ -58,5 +60,16 @@ public class MainActivity extends BridgeActivity {
             }
         });
         ViewCompat.requestApplyInsets(webView);
+
+        // Back is the page's call (lib/back.js): it closes a sheet or steps back a screen, and
+        // only when there is nothing left to close does the app go to the background.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                webView.evaluateJavascript("window.vigorBack ? window.vigorBack() : false", handled -> {
+                    if (!"true".equals(handled)) moveTaskToBack(true);
+                });
+            }
+        });
     }
 }

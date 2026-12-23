@@ -21,14 +21,28 @@ export function funnelPayload(S, step, extra = {}) {
   return p
 }
 
+// Google runs every release on its own robot phones (Firebase Test Lab), which open the app and
+// tap around as if they were new users. The Android shell knows when it's on one of them.
+let robot = null
+export function isTestLab() {
+  if (!robot) {
+    robot = Promise.race([
+      import('@capacitor/core').then(({ registerPlugin }) => registerPlugin('Device').isTestLab()).then(r => !!r?.value),
+      new Promise(res => setTimeout(() => res(false), 2000)),
+    ]).catch(() => false)   // can't tell: count it, a real person must never go missing
+  }
+  return robot
+}
+
 // Fire-and-forget. `update` marks the step as sent first, so a flaky network never resends it.
 export function track(getS, update, step, extra) {
   if (!FUNNEL_ON) return
   const p = funnelPayload(getS(), step, extra)
   if (!p) return
   update(s => { s.funnel = { ...(s.funnel || {}), [step]: 1 } })
-  try {
+  isTestLab().then(is => {
+    if (is) return
     // text/plain keeps this a "simple" request (no CORS preflight), which Apps Script needs.
-    fetch(URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(p) }).catch(() => {})
-  } catch (e) { /* never let counting break the app */ }
+    return fetch(URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(p) })
+  }).catch(() => { /* never let counting break the app */ })
 }

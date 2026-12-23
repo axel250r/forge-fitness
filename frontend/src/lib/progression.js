@@ -266,3 +266,10 @@ export function applyPrescription(sets, p) {
   }
   return out
 }
+
+// First time on a lift, every row starts at 0. Checking a set off fills the rows below that still
+// have no weight, so it is typed once and not once per set. A weight someone put in is never touched.
+export function carryWeight(sets, i) {
+  const w = sets[i].w
+  if (w > 0) sets.slice(i + 1).forEach(s => { if (!s.done && !s.w) s.w = w })
+}

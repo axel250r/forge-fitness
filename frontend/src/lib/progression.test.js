@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  readSession, sessionsFor, stallCount, nextPrescription, applyPrescription,
+  readSession, sessionsFor, stallCount, nextPrescription, applyPrescription, carryWeight,
   policyFor, defaultIncrement, POLICIES_FOR, DELOAD_AFTER, MAX_BW_SETS
 } from './progression.js'
 import { EXDB } from './exercises.js'
@@ -455,5 +455,19 @@ describe('applyPrescription', () => {
 
   it('never shrinks a session that has already logged sets', () => {
     expect(applyPrescription(sets, { kind: 'up', weight: 60, sets: 1 })).toHaveLength(sets.length)
+  })
+})
+
+describe('carryWeight', () => {
+  it('fills only the rows below that have no weight yet', () => {
+    const sets = [{ w: 0, r: 8 }, { w: 40, r: 8, done: true }, { w: 0, r: 8 }, { w: 30, r: 8 }, { w: 0, r: 8 }]
+    carryWeight(sets, 1)
+    expect(sets.map(s => s.w)).toEqual([0, 40, 40, 30, 40])
+  })
+
+  it('does nothing for an unloaded set', () => {
+    const sets = [{ w: 0, r: 8, done: true }, { w: 0, r: 8 }]
+    carryWeight(sets, 0)
+    expect(sets[1].w).toBe(0)
   })
 })

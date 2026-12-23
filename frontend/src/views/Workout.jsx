@@ -15,7 +15,7 @@ import { isLocked } from '../lib/paywall.js'
 import { QUICK_SESSIONS, SPECIAL_SESSIONS } from '../lib/quick-sessions.js'
 import Icon from '../components/Icon.jsx'
 import { Button, Check, NumberField } from '../components/ui.jsx'
-import { nextPrescription, applyPrescription } from '../lib/progression.js'
+import { nextPrescription, applyPrescription, carryWeight } from '../lib/progression.js'
 import { glyphOf } from '../lib/glyphs.js'
 import HelpTip from '../components/HelpTip.jsx'
 
@@ -234,6 +234,7 @@ function ActiveWorkout() {
     mutEntry(idx, e => {
       e.sets[i].done = !e.sets[i].done
       if (e.sets[i].done) {
+        if (m === 'reps') carryWeight(e.sets, i)
         beep(S.sound, 1040, 0.12); vibrate(30)
         const isLastExInUnit = idx === unit[unit.length - 1]
         const unitDone = unit.every(ui => (ui === idx ? e : A.entries[ui]).sets.every(x => x.done))
