@@ -1094,6 +1094,7 @@ export function beginWorkout(routineId, bw) {
   update(s => {
     s.active = { id: uid(), d: todayISO(), start: Date.now(), routineId, name: r ? r.name : t('Freestyle'), bw: bw || null, cur: 0, entries }
   })
+  count('start')
   useUI.getState().stopRest()
   nav('/workout')
 }

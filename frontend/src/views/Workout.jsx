@@ -18,6 +18,7 @@ import { Button, Check, NumberField } from '../components/ui.jsx'
 import { nextPrescription, applyPrescription, carryWeight } from '../lib/progression.js'
 import { glyphOf } from '../lib/glyphs.js'
 import HelpTip from '../components/HelpTip.jsx'
+import { track } from '../lib/funnel.js'
 
 /* ---------- start chooser (no active workout) ---------- */
 function StartChooser() {
@@ -248,6 +249,7 @@ function ActiveWorkout() {
         if (e.sets.every(x => x.done)) { exJustDone = true; if (loaded && !e.asked) { e.asked = true; askTop = true } }
       }
     })
+    if (useStore.getState().S.active?.entries[idx]?.sets[i]?.done) track(() => useStore.getState().S, update, 'set')
     // reps: topWeight first (it chains into the finish/continue prompt on the last unit).
     // cardio/timed or already-confirmed: go straight to the prompt.
     if (askTop) topWeightSheet(idx)

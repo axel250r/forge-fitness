@@ -22,6 +22,14 @@ describe('funnelPayload', () => {
     expect(funnelPayload({}, 'paywall').fresh).toBe(false)
   })
 
+  it('tells starting a workout apart from logging a set and finishing', () => {
+    const S = { funnel: { open: 1, start: 1 } }
+    expect(funnelPayload(S, 'start')).toBeNull()
+    expect(funnelPayload(S, 'set')).toMatchObject({ s: 'set', fresh: true })
+    expect(STEPS.indexOf('start')).toBeLessThan(STEPS.indexOf('set'))
+    expect(STEPS.indexOf('set')).toBeLessThan(STEPS.indexOf('workout'))
+  })
+
   it('ignores unknown steps', () => {
     expect(funnelPayload({}, 'nope')).toBeNull()
   })

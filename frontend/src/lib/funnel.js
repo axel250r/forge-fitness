@@ -11,7 +11,7 @@ export const APP_VERSION = import.meta.env.VITE_APP_VERSION || ''
 
 // The steps, in funnel order. `open` is only counted for a brand-new install (see boot), so
 // existing users updating the app don't look like new arrivals.
-export const STEPS = ['open', 'workout', 'paywall', 'tap', 'bought']
+export const STEPS = ['open', 'start', 'set', 'workout', 'paywall', 'tap', 'bought']
 
 // What a step would send, or null when it must not be sent (already sent, turned off, unknown).
 export function funnelPayload(S, step, extra = {}) {
