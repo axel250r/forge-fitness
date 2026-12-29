@@ -573,7 +573,7 @@ h4.sec{
 .exmedia.compact img{height:120px}
 .exmedia.mini img{height:84px}
 .exfig{position:relative;border-radius:var(--r-lg);overflow:hidden;background:linear-gradient(#232326,#19191b);margin-bottom:12px}
-.exfig svg:not(.icn){display:block;width:100%;height:250px;padding:10px 12px 12px}
+.exfig svg:not(.icn){display:block;width:100%;height:270px;padding:48px 12px 12px}
 .exfig.compact svg:not(.icn){height:120px;padding:6px 10px}
 .figbtn{
   position:absolute;top:9px;display:flex;align-items:center;justify-content:center;gap:5px;min-height:36px;min-width:36px;
