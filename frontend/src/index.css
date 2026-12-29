@@ -588,6 +588,10 @@ h4.sec{
 .helptip-x{flex:none;color:var(--label-3);font-size:13px;padding:2px;margin:-2px -2px 0 0}
 .helptip-off{font-size:11.5px;color:var(--label-3);margin:6px 0 0 26px}
 .helptip-link{color:var(--label-2);text-decoration:underline;font-size:11.5px;padding:0}
+.ytframe{position:relative;width:100%;aspect-ratio:16/9;min-height:210px;border-radius:var(--r-lg);overflow:hidden;background:#000}
+.ytframe.tall{aspect-ratio:9/16;width:auto;height:min(56vh,560px);max-width:100%;margin:0 auto}
+.ytframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ytout{display:block;text-align:center;font-size:12.5px;color:var(--label-3);text-decoration:underline;padding:10px 0 6px}
 .exmedia.ytlink.has-thumb{background:#000}
 .exmedia.ytlink.has-thumb img{width:100%;height:100%;object-fit:cover;display:block;opacity:.85}
 .exmedia.ytlink.has-thumb .ytplay{
@@ -703,6 +707,8 @@ h4.sec{
   overscroll-behavior:contain;touch-action:pan-y;will-change:transform;
 }
 :root[data-theme="light"] .sheet{background:var(--bg)}
+/* Android WebView paints white outside the rounded corners of a scroller with a playing video */
+.sheet:has(iframe){border-radius:0}
 @keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
 .sheet .grab{width:36px;height:5px;border-radius:99px;background:var(--label-4);margin:6px auto 14px}
 .sheet h3{font-size:20px;font-weight:600;letter-spacing:-.021em;margin-bottom:14px}

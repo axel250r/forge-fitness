@@ -565,7 +565,9 @@ function OneRM({ ex }) {
   </>
 }
 
-function ExerciseDetail({ ex, close }) {
+// `inWorkout`: opened mid-session, so only what helps with the set in front of you: the video and
+// the steps. Planning and the 1RM calculator stay in the library.
+function ExerciseDetail({ ex, close, inWorkout, play }) {
   const st = useStore(s => s.S)
   const last = lastEntryFor(st, ex.id)
   const best = bestWeightFor(st, ex.id)
@@ -579,21 +581,22 @@ function ExerciseDetail({ ex, close }) {
     </div>
     <>
       {exSections(ex).includes('prenatal') && <div className="helptip" style={{ marginBottom: 10 }}><div className="helptip-row"><span className="helptip-i"><Icon name="heart" /></span><div className="helptip-body">{t(PRENATAL_SHORT)}</div></div></div>}
-      <Media ex={ex} />
+      <Media ex={ex} autoPlay={play} />
       {descFor(ex) && <div className="exnote">{descFor(ex)}</div>}
       {best > 0 && <div className="small row" style={{ marginBottom: 6, gap: 5 }}><Icon name="trophy" style={{ fontSize: 14, color: 'var(--yellow)' }} />{t('Best:')} <b className="accent">{fmtNum(best)} {st.unit}</b>{last ? ` · ${t('last')} ${fmtDate(last.d)}: ${last.sets.map(s => setLabel(ex.id, s, last.target)).join(', ')}` : ''}</div>}
-      <Button variant="primary" icon="plus" style={{ margin: '10px 0 4px' }} onClick={() => addToRoutineSheet(ex)}>{t('Add to my plan')}</Button>
+      {instrFor(ex).length > 0 &&<><h4 className="sec">{t('How to')}{!INSTR_LANGS.includes(getLang()) && !hasOwnTranslation(ex) && <span className="dim" style={{ textTransform: 'none', letterSpacing: 0 }}> · {t('instructions in English')}</span>}</h4><ol className="steps-list">{instrFor(ex).map((s, i) => <li key={i}>{s}</li>)}</ol></>}
+      {inWorkout ? <Button variant="primary" style={{ margin: '14px 0 4px' }} onClick={close}>{t('Back to my workout')}</Button>
+        : <Button variant="primary" icon="plus" style={{ margin: '14px 0 4px' }} onClick={() => addToRoutineSheet(ex)}>{t('Add to my plan')}</Button>}
       {ex.custom && <div className="row" style={{ gap: 8, marginTop: 8 }}>
         <Button icon="pencil" style={{ flex: 1 }} onClick={() => { close(); customExSheet(ex) }}>{t('Edit')}</Button>
         <Button variant="danger" icon="trash" style={{ flex: 1 }} onClick={() => deleteCustomEx(ex, close)}>{t('Delete')}</Button>
       </div>}
       {/* A one-rep max means nothing for a plank, a kegel or a prenatal cat-cow. */}
-      {!isCardio(ex) && !ex.hold && !exSections(ex).length && <OneRM ex={ex} />}
-      {instrFor(ex).length > 0 &&<><h4 className="sec">{t('How to')}{!INSTR_LANGS.includes(getLang()) && !hasOwnTranslation(ex) && <span className="dim" style={{ textTransform: 'none', letterSpacing: 0 }}> · {t('instructions in English')}</span>}</h4><ol className="steps-list">{instrFor(ex).map((s, i) => <li key={i}>{s}</li>)}</ol></>}
+      {!inWorkout && !isCardio(ex) && !ex.hold && !exSections(ex).length && <OneRM ex={ex} />}
     </>
   </>
 }
-export const exerciseDetailSheet = ex => ui().openSheet(close => <ExerciseDetail ex={ex} close={close} />)
+export const exerciseDetailSheet = (ex, opts) => ui().openSheet(close => <ExerciseDetail ex={ex} close={close} {...opts} />)
 
 /* ============================ add to routine ============================ */
 function AddToRoutine({ ex, close }) {

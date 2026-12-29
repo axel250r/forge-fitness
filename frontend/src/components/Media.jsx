@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { imgSrc, gifSrc, YOUTUBE_MEDIA, youtubeThumbUrl, youtubeWatchUrl } from '../lib/exercises.js'
+import { imgSrc, gifSrc, YOUTUBE_MEDIA, youtubeThumbUrl, youtubeWatchUrl, youtubeEmbedUrl, youtubeVideo } from '../lib/exercises.js'
 import { useStore } from '../store/useStore.js'
-import { t, nameFor } from '../lib/i18n.js'
+import { t, nameFor, getLang } from '../lib/i18n.js'
 import Icon from './Icon.jsx'
 
 // Big autoplaying animation; tap toggles to the still frame. `compact` shrinks it (superset cards).
@@ -9,7 +9,11 @@ import Icon from './Icon.jsx'
 // `minimizable` (workout view) adds a persistent minimize/expand control so the animation stops
 // eating the screen; the chosen size is saved to settings and carries across exercises and
 // future workouts (issue #12).
-export default function Media({ ex, id, compact, minimizable }) {
+//
+// YouTube builds: a tap plays the video right here. Sending people to the YouTube app dropped a
+// beginner out of the workout, in front of a feed. `onPlay` hands the tap to the caller instead
+// (the workout opens the detail sheet, with the written steps under the player).
+export default function Media({ ex, id, compact, minimizable, onPlay, autoPlay }) {
   const [playing, setPlaying] = useState(true)
   const gifSize = useStore(s => s.S.gifSize)
   const update = useStore(s => s.update)
@@ -19,6 +23,14 @@ export default function Media({ ex, id, compact, minimizable }) {
     // card instead of the browser's broken-image icon.
     const [thumbFailed, setThumbFailed] = useState(false)
     const showThumb = thumb && !thumbFailed
+    const [open, setOpen] = useState(!!autoPlay)
+    const embed = youtubeEmbedUrl(ex, getLang())
+    if (embed && open) return <>
+      <div className={'ytframe' + (youtubeVideo(ex).tall ? ' tall' : '')} id={id}>
+        <iframe src={embed} title={nameFor(ex)} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+      </div>
+      <a className="ytout" href={youtubeWatchUrl(ex)} target="_blank" rel="noopener noreferrer">{t('Watch demo on YouTube')}</a>
+    </>
     return (
       <a
         className={'exmedia ytlink' + (compact ? ' compact' : '') + (showThumb ? ' has-thumb' : '')}
@@ -26,6 +38,7 @@ export default function Media({ ex, id, compact, minimizable }) {
         href={youtubeWatchUrl(ex)}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={embed ? e => { e.preventDefault(); onPlay ? onPlay() : setOpen(true) } : undefined}
       >
         {showThumb && <img decoding="async" src={thumb} alt="" onError={() => setThumbFailed(true)} />}
         <span className="ytplay"><Icon name="play" />{!showThumb && t('Watch demo on YouTube')}</span>

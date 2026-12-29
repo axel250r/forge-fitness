@@ -126,12 +126,12 @@ function ExerciseBlock({ entryIdx, compact, onToggle, onField, onAddSet, onRemov
     </div>
   )
   return <>
-    <Media ex={ex} key={entry.id} compact={compact} minimizable />
+    <Media ex={ex} key={entry.id} compact={compact} minimizable onPlay={() => exerciseDetailSheet(ex, { inWorkout: true, play: true })} />
     <div className="row between" style={{ marginBottom: 6 }}>
       <div style={{ fontSize: compact ? 17 : 20, fontWeight: 600, letterSpacing: '-.02em', lineHeight: 1.2 }} className="capitalize">{nameFor(ex)}</div>
       <div className="row" style={{ gap: 2 }}>
         {!cardio && (!bw || added) && isPlateLoaded(ex.eq) && <button className="iconbtn" aria-label={t('Plate calculator')} onClick={() => plateCalcSheet(best)}><Icon name="plate" /></button>}
-        <button className="iconbtn" aria-label={t('Details')} onClick={() => exerciseDetailSheet(ex)}><Icon name="info" /></button>
+        <button className="iconbtn" aria-label={t('Details')} onClick={() => exerciseDetailSheet(ex, { inWorkout: true })}><Icon name="info" /></button>
       </div>
     </div>
     <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
@@ -146,7 +146,7 @@ function ExerciseBlock({ entryIdx, compact, onToggle, onField, onAddSet, onRemov
     {last && <div className="small dim" style={{ marginBottom: 4 }}>{t('Last time')} ({fmtDate(last.d)}): {last.sets.map(s => setLabel(entry.id, s, last.target)).join(', ')}</div>}
     {plan && plan.why && plan.kind !== 'off' && <div className={'progline' + (plan.kind === 'deload' ? ' warn' : '')}>
       <Icon name={plan.kind === 'up' ? 'arrowUp' : plan.kind === 'deload' ? 'arrowDown' : 'lightbulb'} />
-      <span>{plan.kind === 'first' && !S.workouts.length && !timed && !cardio && !bw ? t('First time: pick a weight you can move comfortably, then tap the circle after each set.') : t(...plan.why)}</span>
+      <span>{plan.kind === 'first' && !timed && !cardio && !bw ? t('Start with the lightest weight. If you finish the set and could do 4 more reps, add a little on the next one.') : t(...plan.why)}</span>
     </div>}
     <div className="card" style={{ marginTop: 10, marginBottom: 0 }}>
       {/* the header carries the same eff3 sizing as the rows, or the labels drift off their columns */}

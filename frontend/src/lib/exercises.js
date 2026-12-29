@@ -56,6 +56,12 @@ export const youtubeSearchUrl = ex =>
 // (YouTube Data API, ~90/day free quota) — filled in gradually, so most exercises fall
 // back to the plain search link above until their turn comes up.
 export const youtubeVideo = ex => EXERCISE_VIDEOS[ex.id]
+// Plays inside the app (`link` marks the few whose owner only allows youtube.com, `tall` the
+// vertical ones). Null when there is nothing to embed; callers then link out instead.
+export const youtubeEmbedUrl = (ex, lang = 'en') => {
+  const v = youtubeVideo(ex)
+  return v && !v.link ? `https://www.youtube-nocookie.com/embed/${v.videoId}?autoplay=1&playsinline=1&rel=0&cc_load_policy=1&hl=${lang}&cc_lang_pref=${lang}` : null
+}
 export const youtubeThumbUrl = ex => {
   const v = youtubeVideo(ex)
   return v && `https://img.youtube.com/vi/${v.videoId}/hqdefault.jpg`
