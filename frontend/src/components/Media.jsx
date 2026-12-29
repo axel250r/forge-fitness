@@ -3,6 +3,7 @@ import { imgSrc, gifSrc, YOUTUBE_MEDIA, youtubeThumbUrl, youtubeWatchUrl, youtub
 import { useStore } from '../store/useStore.js'
 import { t, nameFor, getLang } from '../lib/i18n.js'
 import Icon from './Icon.jsx'
+import Figure, { FigureThumb, hasFigure } from './Figure.jsx'
 
 // Big autoplaying animation; tap toggles to the still frame. `compact` shrinks it (superset cards).
 // Custom exercises have no media — the animation stays blank by design (issue #11).
@@ -10,7 +11,8 @@ import Icon from './Icon.jsx'
 // eating the screen; the chosen size is saved to settings and carries across exercises and
 // future workouts (issue #12).
 //
-// YouTube builds: a tap plays the video right here. Sending people to the YouTube app dropped a
+// YouTube builds: our own animated figure comes first, with the video one tap away; exercises
+// without a figure show the video card. A tap plays the video right here. Sending people to the YouTube app dropped a
 // beginner out of the workout, in front of a feed. `onPlay` hands the tap to the caller instead
 // (the workout opens the detail sheet, with the written steps under the player).
 export default function Media({ ex, id, compact, minimizable, onPlay, autoPlay }) {
@@ -31,6 +33,8 @@ export default function Media({ ex, id, compact, minimizable, onPlay, autoPlay }
       </div>
       <a className="ytout" href={youtubeWatchUrl(ex)} target="_blank" rel="noopener noreferrer">{t('Watch demo on YouTube')}</a>
     </>
+    // No vetted video: the button would only leave the app for a search, so the figure stands alone.
+    if (hasFigure(ex)) return <Figure ex={ex} id={id} compact={compact} onVideo={embed ? () => onPlay ? onPlay() : setOpen(true) : undefined} />
     return (
       <a
         className={'exmedia ytlink' + (compact ? ' compact' : '') + (showThumb ? ' has-thumb' : '')}
@@ -68,6 +72,7 @@ export default function Media({ ex, id, compact, minimizable, onPlay, autoPlay }
 export function Thumb({ ex }) {
   const [failed, setFailed] = useState(false)
   if (YOUTUBE_MEDIA) {
+    if (hasFigure(ex)) return <FigureThumb ex={ex} />
     const thumb = youtubeThumbUrl(ex)
     if (thumb && !failed) return <img className="thumb" loading="lazy" decoding="async" src={thumb} alt="" onError={() => setFailed(true)} />
     return <div className="thumb thumb-x"><Icon name="dumbbell" /></div>

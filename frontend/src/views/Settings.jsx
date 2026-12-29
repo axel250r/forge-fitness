@@ -193,8 +193,8 @@ export default function Settings() {
           onChange={v => update(s => { s.theme = v })}
         />
       </Row>
-      {/* Purely how the muscle map is drawn — nothing else in the app reads this. */}
-      <Row icon="figureStrength" iconTint="var(--teal)" title={t('Body diagram')}>
+      {/* How the muscle map and the exercise figures are drawn — nothing else reads this. */}
+      <Row icon="figureStrength" iconTint="var(--teal)" title={t('Your figure')}>
         <Segmented
           className="seg-inline"
           options={[{ value: 'male', label: t('Male') }, { value: 'female', label: t('Female') }]}

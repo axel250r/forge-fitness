@@ -9,6 +9,7 @@ import { setNav } from './lib/nav.js'
 import { installBack } from './lib/back.js'
 import { useWakeLock } from './lib/wakelock.js'
 import { startFlow, paywallSheet } from './sheets.jsx'
+import { FigureDefs } from './components/Figure.jsx'
 import Icon from './components/Icon.jsx'
 import TabBar from './components/TabBar.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
@@ -72,6 +73,7 @@ function Shell() {
 
   return (
     <>
+      <FigureDefs />
       {/* keyed on the route: a view that throws is contained, and switching tabs
           re-mounts the boundary, so the tab bar is always a way out */}
       <div id="app" className="vfade" key={loc.pathname}>

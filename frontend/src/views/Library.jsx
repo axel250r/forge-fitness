@@ -36,7 +36,7 @@ export default function Library() {
   const secSessions = secFocus ? SPECIAL_SESSIONS.filter(s => s.focus === secFocus) : []
 
   return <>
-    <div className="hdr"><div><h1>{t('Exercises')}</h1><div className="sub">{t(YOUTUBE_MEDIA ? '{0} exercises with YouTube demos' : '{0} exercises with animations', atHome ? all.filter(isHomeFriendly).length : EXDB.length)}</div></div></div>
+    <div className="hdr"><div><h1>{t('Exercises')}</h1><div className="sub">{t(YOUTUBE_MEDIA ? '{0} exercises with a demo' : '{0} exercises with animations', atHome ? all.filter(isHomeFriendly).length : EXDB.length)}</div></div></div>
     <HelpTip id="library" text="Search or filter by body part and equipment. Switch Gym / At home to only see exercises you can actually do there. Tap an exercise for its full instructions and demo video, or Plan to add it straight to a routine." />
     <div style={{ marginBottom: 12 }}><Segmented className="seg-inline"
       options={[{ value: 'gym', label: t('Gym') }, { value: 'home', label: t('At home') }]}

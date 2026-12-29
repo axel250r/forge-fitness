@@ -292,7 +292,7 @@ export default {
   'Delete routine': 'Routine löschen',
   // --- library / history ---
   '{0} exercises with animations': '{0} Übungen mit Animationen',
-  '{0} exercises with YouTube demos': "{0} Übungen mit YouTube-Demos",
+  '{0} exercises with a demo': '{0} Übungen mit Demo',
   'Search…': 'Suchen…',
   'No workouts yet.': 'Noch keine Trainings.',
   'Starter plan loaded — Mon Push · Wed Pull · Fri Legs': 'Starterplan geladen — Mo Push · Mi Pull · Fr Beine',
@@ -463,7 +463,8 @@ export default {
   'No workouts in this period yet.': 'Noch keine Trainings in diesem Zeitraum.',
   'What this session hits': 'Was dieses Training trifft',
   'What you just trained': 'Was du gerade trainiert hast',
-  'Body diagram': 'Körperdiagramm',
+  'Your figure': 'Deine Figur',
+  'Watch video': 'Video ansehen',
   'Male': 'Männlich',
   'Female': 'Weiblich',
   'Less': 'Weniger',
