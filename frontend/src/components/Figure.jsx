@@ -7,7 +7,7 @@ import Icon from './Icon.jsx'
 
 export const hasFigure = ex => !!figureFor(ex)
 const useBody = () => useStore(s => s.S.body === 'female' ? 1 : 0)
-const CYCLIC = /^(run|jack|climber|jumprope|highknees|marchwall|bike|ropes|bicycle|flutter|skater|boxing|walk|carry)/
+const CYCLIC = /^(run|jack|climber|jumprope|highknees|marchwall|bike|ropes|bicycle|flutter|skater|boxing|walk|carry|lungejump|wallmarch|ski$|ski@)/
 
 // The gradients every figure points to. Mounted once, for the whole app.
 export const FigureDefs = () => <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}><defs dangerouslySetInnerHTML={{ __html: DEFS }} /></svg>

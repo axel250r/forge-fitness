@@ -132,7 +132,9 @@ const armGoal = (s, o, t, v) => s.h ? s.h : s.w ? [o[0] + s.w[0], o[1] + s.w[1]]
 
 function solve(m, a, b, k) {
   const v = m.v === 'f' ? 1 : -(m.tf ?? -1), F = m.v === 'f'
-  const p = lerp(a.p, b.p, k), t = lerp(a.t, b.t, k), ts = lerp(a.ts ?? 1, b.ts ?? 1, k), sy = lerp(a.sy ?? 0, b.sy ?? 0, k), nod = lerp(a.nod ?? 0, b.nod ?? 0, k)
+  // `bob`: how much the hips and the travelling feet rise halfway (`alt` moves have two poses)
+  const up = 4 * k * (1 - k), [hb, fb] = m.bob || [0, 0]
+  const p = go(lerp(a.p, b.p, k), 90, hb * up), t = lerp(a.t, b.t, k), ts = lerp(a.ts ?? 1, b.ts ?? 1, k), sy = lerp(a.sy ?? 0, b.sy ?? 0, k), nod = lerp(a.nod ?? 0, b.nod ?? 0, k)
   const J = { p, t, nod, ts, sy, v, F, arms: [], legs: [], hd: lerp(a.hd ?? [0, 0], b.hd ?? [0, 0], k) }
   const shOf = (q, qt, qts, side) => { const c = go(q, qt, L.sh * qts); return F ? go(c, qt - 90, side * (m.w ? 17 : 19)) : c }
   const mirror = (s, i) => F && i && s ? (isAng(s) ? s.map(x => 180 - x) : { ...s, ...(s.f && { f: [2 * p[0] - s.f[0], s.f[1]] }), ...(s.h && { h: [2 * p[0] - s.h[0], s.h[1]] }), ...(s.w && { w: [-s.w[0], s.w[1]] }) }) : s
@@ -160,7 +162,7 @@ function solve(m, a, b, k) {
     let th, si
     const plant = (s, h) => isAng(s) ? { f: go(go(h, s[0], L.thigh), s[1], L.shin) } : s, mix = isAng(la) !== isAng(lb)
     if (isAng(la) && !mix) [th, si] = lerp(la, lb, kk)
-    else [th, si] = reach(hip, lerp((mix ? plant(la, a.p) : la).f, (mix ? plant(lb, b.p) : lb).f, kk), L.thigh * ls[0], L.shin * ls[1], F ? -side : -v)
+    else [th, si] = reach(hip, go(lerp((mix ? plant(la, a.p) : la).f, (mix ? plant(lb, b.p) : lb).f, kk), 90, fb * up), L.thigh * ls[0], L.shin * ls[1], F ? -side : -v)
     const kn = go(hip, th, L.thigh * ls[0]), an = go(kn, si, L.shin * ls[1])
     const foot = (q, s, z) => { const x = q.ft === undefined ? undefined : Array.isArray(q.ft) ? q.ft[i] : q.ft; return x !== undefined ? x : isAng(s) ? (z[1] ?? s[1]) + 90 * v : v > 0 ? 0 : 180 }
     J.legs.push({ hip, th, si, kn, an, ls, ft: F ? si : isAng(la) || isAng(lb) || a.ft !== undefined ? lerp(foot(a, la, isAng(la) ? la : []), foot(b, lb, isAng(lb) ? lb : []), kk) : foot(a, la, []) })
@@ -189,20 +191,22 @@ const kettle = c => `<g transform="translate(${P(c)})"><path d="M-5 -8Q-6 1.500 
 
 // Fixed or joint-bound pieces: [kind, ...args]; a point may be the name of a joint.
 function supports(m, J, layer, ext) {
-  const pt = q => typeof q === 'string' ? ({ hand: J.arms[0].ha, elbow: J.arms[0].el, knee: J.legs[0].kn, ankle: J.legs[0].an, ankleF: J.legs[1].an, hip: J.p, sh: J.sh, neck: J.neck })[q] : q
+  const pt = q => typeof q === 'string' ? ({ hand: J.arms[0].ha, elbow: J.arms[0].el, knee: J.legs[0].kn, ankle: J.legs[0].an, ankleF: J.legs[1].an, handF: J.arms[1].ha, kneeF: J.legs[1].kn, hip: J.p, sh: J.sh, neck: J.neck })[q] : q
   return (m.sup || []).filter(s => (s.at || 'bg') === layer).map(s => {
     const [kind, a, b, c] = s.s, p = pt(a), q = pt(b), add = (...z) => z.forEach(o => ext && ext(o))
     if (kind === 'bench') { add([a, c - 6], [b, c]); return bar([a + 8, 0], [a + 8, c - 6], 4) + bar([b - 8, 0], [b - 8, c - 6], 4) + pad([a + 3, c - 5], [b - 3, c - 5], 8) }
     if (kind === 'pad') { add(p, q); return pad(p, q, c) }
     if (kind === 'bar') { add(p, q); return bar(p, q, c || 4) }
     if (kind === 'wire') { add(p); return wire(p, q) }
+    if (kind === 'strap') return wire(p, q, 2.6, '#e0a13a')
+    if (kind === 'bell') { add(p); return bellEnd([p[0] + b[0], p[1] + b[1]]) }
     if (kind === 'box') { add([a, 0], [b, c]); return `<rect x="${a}" y="0" width="${b - a}" height="${c}" rx="3" fill="#36363c" stroke="${DARK}" stroke-width="2"/><path d="M${a + 3} ${c - 3}H${b - 3}" stroke="#5b5b64" stroke-width="3" stroke-linecap="round"/>` }
     if (kind === 'wall') { add([a, 60]); return `<rect x="${a}" y="0" width="9" height="${b || 190}" fill="#36363c" stroke="${DARK}" stroke-width="1.500"/>` }
     if (kind === 'rod') { add(p); return `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${b || 3.6}" fill="url(#fg-s)" stroke="${DARK}" stroke-width="1.400"/>` }
     if (kind === 'roller') { add(p); return `<circle cx="${f(p[0] + (c?.[0] || 0))}" cy="${f(p[1] + (c?.[1] || 0))}" r="${b}" fill="#3d3d44" stroke="${DARK}" stroke-width="1.600"/><circle cx="${f(p[0] + (c?.[0] || 0))}" cy="${f(p[1] + (c?.[1] || 0))}" r="${f(b * .35)}" fill="#7d7d87"/>` }
     if (kind === 'disc') { add(p); return disc(p, b) }
     if (kind === 'skip') { const y = 250 - (J.p[1] - 102) * 26, h = J.arms[0].ha; return `<path d="M${P(h)}C${f(h[0] + 60)} ${f(y)} ${f(h[0] - 100)} ${f(y)} ${P(h)}" fill="none" stroke="#c9c9d1" stroke-width="1.600"/>` }
-    if (kind === 'ball') { add([p[0] - b, p[1]], [p[0] + b, p[1]]); return ball(p, b) }
+    if (kind === 'ball') { const z = c ? [p[0] + c[0], b] : p; add([z[0] - b, z[1]], [z[0] + b, z[1]]); return ball(z, b) }
     return ''
   }).join('')
 }
@@ -210,7 +214,7 @@ function supports(m, J, layer, ext) {
 // The implement in the hands. Returns [behind the near arm, in front of it].
 function implement(m, J) {
   const [n, r] = J.arms, tip = a => go(a.ha, a.hr, 3.5), H = tip(n), E = J.F, two = !m.one
-  const on = m.hold === 'back' ? go(go(J.p, J.t, L.torso - 4), J.t + 90 * J.v, 11) : m.hold === 'hip' ? go(go(J.p, J.t, 4), J.t - 90 * J.v, 14) : m.hold === 'knee' ? go(J.legs[0].kn, 90, 11) : m.hold === 'front' ? go(go(J.p, J.t, L.sh + 2), J.t - 90 * J.v, 14) : null
+  const on = m.hold === 'back' ? go(go(J.p, J.t, L.torso - 4), J.t + 90 * J.v, 11) : m.hold === 'hip' ? go(go(J.p, J.t, 4), J.t - 90 * J.v, 14) : m.hold === 'knee' ? go(J.legs[0].kn, 90, 11) : m.hold === 'zercher' ? go(J.arms[0].el, 60, 7) : m.hold === 'front' || m.hold === 'ahead' ? go(go(J.p, J.t, L.sh + 2), J.t - 90 * J.v, 14) : null
   const c = on || (m.leg ? J.legs[0].an : H), far = tip(r)
   const line = (w, col) => { const g = x => wire(m.an, x, w, col); return E && !m.leg ? [m.an, [2 * J.p[0] - m.an[0], m.an[1]]].map((q, i) => i && !two ? '' : wire(m.x ? q : q, tip(J.arms[i]), w, col)).join('') : g(c) }
   switch (m.imp) {

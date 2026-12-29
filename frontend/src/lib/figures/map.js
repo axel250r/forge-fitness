@@ -23,7 +23,7 @@ const PICK = {
   'rollout@wheel': '0857', 'rolloutstand@wheel': '0796', 'rollout@bb': '0084', 'rolloutstand@bb': '0103', 'svend@plate': '0856', 'frontraise@plate': '0834', 'svend@ball': '1302', 'slam@ball': '1354',
   'chestmachine': '0577 0576 1301', 'flymachine': '0596', 'dipkneel': '0009 2364 0019', 'pullupkneel': '0015 0017 0572', 'pulldown@cable': '0579 2736 0673', 'dipmachine': '0591 1451',
   'legext': '0585', 'legcurl': '0586', 'legcurl+oneleg': '3195', 'legcurlseat': '0599', 'rowmachine': '0588 1350 1348', 'rowmachine+alt': '0571', 'rowmachine+one': '1313', 'rowtbar': '3200 0606 1349 1351 0574', 'rowtbar+one': '0589',
-  'backext': '0573', 'preacher@grip': '0575 1615 0592 1614 1616', 'calfmachine': '0605', 'calfseat@plate': '0594', 'legpresscalf': '2289 0738 1391',
+  'backext': '0573', 'preacher@grip': '0575 1615 0592 1614 1616', 'calfmachine': '0605', 'calfseat@plate': '0594', 'legpresscalf': '2289 0738 1391 1385 2334',
   'crunchmachine': '1452 0595 3760', 'pressmachine': '0587 0603 0869 2318', 'pressmachine+one': '0590', 'reversefly': '0602 0601', 'abdmachine': '0597', 'addmachine': '0598',
   'legpress': '0739 1463 1464 0740', 'hacksled': '0743 0741',
   'cablecrunch@cable': '0175', 'crunchstand@cable': '0226 0874', 'reversecrunch@cable': '0873 0242', 'sidebend@cable': '0222', 'sidebend@db+ng': '0407', 'twiststand@bb': '0112', 'twiststand:seat@bb': '0094', 'windmill@kb': '0530',
@@ -34,7 +34,22 @@ const PICK = {
   'bridge:bar@bb': '1409', 'sidelunge': '3643', 'sidelunge:back@bb': '1410', 'sumo:back@bb': '0124', 'sumo:back@smith': '3142', 'highpull@bb': '0776', 'pistol:chest@kb': '0544',
   // our own exercises (extra-exercises.js); `still` keeps the final position
   'plank+still': 'x101', 'sideplank+still': 'x102', 'wallsit+still': 'x103', 'deadhang+still': 'x104', 'bridge+still': 'x106', 'superman+still': 'x107', 'vsit+still': 'x108', 'plankhigh+still': 'x109',
-  'birddog+still': 'x110', 'split+still': 'x111', 'pushup+still': 'x112', 'calf+still': 'x114', 'squat+still': 'x115'
+  'birddog+still': 'x110', 'split+still': 'x111', 'pushup+still': 'x112', 'calf+still': 'x114', 'squat+still': 'x115',
+  // second batch; `an=x_y` says where the band or cable is fixed
+  'squat:back@bb': '1461 0063', 'kneesquat@bb': '0102', 'hackbar@bb': '0046', 'sumodl@bb': '0117', 'bridgebench:bar@bb': '3562', 'bradford@bb': '0105', 'bradford:back@bb': '0087', 'situppress@bb': '0071',
+  'rowlying@ez': '0248', 'rowlying@db': '1328', 'lyingcurlhang@db': '0350 1661 1662', 'curlsquat@db+ng': '1655', 'legcurldb': '0339', 'jumpsquat:hang@db+ng': '0371', 'calfseatone@db': '0400 1380 1381', 'calfseatone@smith': '1395', 'carryover@db': '3548',
+  'squat:front@band+an=0_3': '1004', 'split:front@band+an=38_4': '1001', 'stepup:front@band+an=28_32': '1008', 'stiff@band+an=0_3': '1009 1023 1010', 'shrug@band+an=0_3': '1018', 'bench@band': '1254', 'pullup@band+leg,an=2_218': '0970', 'pulldown:kneel@band': '0974 1013',
+  'concentration@band+an=44_4': '0976', 'pullthrough@band': '0991', 'pullapart': '0993', 'wristcurl@band+an=44_4': '0994 1016', 'squatrow@band': '1003', 'crunchstand@band': '1005', 'overheadraise@band+an=0_3': '1017', 'legraise@band+leg,an=-130_14': '1002',
+  'rowfloor@band': 'x308 3144', 'legextband@band': '3007', 'abdband': '3006',
+  'concentration@cable+an=84_8': '1631 1642', 'curl:squat@cable': '1644', 'rowkneel@cable': '0167', 'rowkneel@cable+one': '0193', 'rowprone@cable': '1318 1322', 'pushdown@cable+alt': '0149', 'pushdown@cable+one': '0231', 'crunchseat@cable': '0212', 'highcurl:ball@cable': '1637', 'latcross@cable': '0153', 'ski@cable': '2142',
+  'chestmachineincl': '1299 1479', 'chestmachinedecl': '1300', 'highrow': '0581', 'highrow+one': '1356', 'pullovermachine': '2285', 'lateralmachine': '0584', 'calfdonkey+fist': '1253', 'legpressone': '1425',
+  'dipbar': '2462 3313', 'dipscap': '3012', 'floordip': '1399 0815', 'pullupone': '0638 3290', 'pullupl': '3418', 'pullupscap': '0688', 'muscleup': '1401 3312 0558', 'frontlever+still': '3296', 'planche+still': '3299', 'handstand+still': '3302', 'handstand:push': '0471',
+  'tap+fist': '3216', 'pushupone': '0725', 'pushuponball': '0663 1701', 'pushuponball:big': '0656 2328', 'pullin': '0650', 'cocoon': '0260', 'flutterprone': '0459 3433', 'lungejump': '3582 3219', 'revplank:leg': '3663',
+  'hugknees+still': '1418', 'sphinx+still': '1362', 'calfstretch+still': '1377 1407',
+  'hollow+still': 'x105', 'revplank+still': 'x113', 'bridge+slow': 'x204', 'deepsquat+still': 'x205', 'liestill+still': 'x206 x201 x202 x203', 'childpose+still': 'x207 x311', 'squatsupport': 'x304', 'kickbackleg': 'x307', 'calfsupport': 'x313',
+  'yraise@db+ng': '3541', 'preacherstand@db': '0428', 'preacherstand@db+one': '0422 1680', 'concentration:ball@db': '0353', 'curlbent@db': '0421 0418', 'curlbentbar@bb': '2414', 'lungecurl@db+ng': '1658', 'pulloverpress@bb': '0022',
+  'squat:zercher@bb': '0127 1545', 'squat:ahead@bb': '3194', 'deadlift@cable+an=70_8': '0157', 'calf@band+an=0_3': '1369', 'calfone@band+an=0_3': '0999', 'pulldown@cable+one': '1347', 'shrug+fist': '0604 0580',
+  'rowpost': '3166 3158', 'rowpostsquat': '3168', 'squatreach': '1685', 'pikecobra': '3662 3217', 'wallmarch': '0624', 'backlever+still': '3297', 'hackcalf': '1383', 'legpresscalfone': '1392'
 }
 const picked = {}
 for (const [spec, ids] of Object.entries(PICK)) for (const id of ids.split(' ')) picked[id] = spec
@@ -142,7 +157,7 @@ export function figureFor(ex) {
   if (spec) {
     const [, mv, b, im, fl] = spec.match(/^(\w+)(?::(\w+))?(?:@(\w+))?(?:\+(.*))?$/)
     const n = ex.n.toLowerCase(), m = { ...MOVES[mv](b === 'flat' || b === 'stand' && mv !== 'curl' ? undefined : b), tg: ex.tg, imp: im || (pre ? undefined : imp0) }
-    ;(fl || '').split(',').filter(Boolean).forEach(k => { m[k] = 1 })
+    ;(fl || '').split(',').filter(Boolean).forEach(k => { if (k.startsWith('an=')) m.an = k.slice(3).split('_').map(Number); else m[k] = 1 })
     if (!pre) {
       if (/one arm|single arm|one hand/.test(n) || m.imp === 'cable' && mv === 'lateral') m.one = 1
       if (/alternat|seesaw/.test(n)) m.alt = 1

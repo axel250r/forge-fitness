@@ -43,14 +43,14 @@ describe('exercise figures', () => {
     }
     expect([...bad]).toEqual([])
   })
-  it('keep feet and hands above the floor', () => {
+  it('keep feet, hands, knees and elbows above the floor', () => {
     const bad = new Set()
     for (const ex of drawn) {
       const { m, spec } = figureFor(ex)
       if (m.nofloor) continue
       for (let k = 0; k <= 1; k += .1) {
         const J = poseAt(m, k)
-        for (const p of [...J.arms.map(a => a.ha), ...J.legs.map(l => l.an)]) if (p[1] < -3) bad.add(spec + ' ' + Math.round(p[1]))
+        for (const p of [...J.arms.flatMap(a => [a.ha, a.el]), ...J.legs.flatMap(l => [l.an, l.kn])]) if (p[1] < -3) bad.add(spec + ' ' + Math.round(p[1]))
       }
     }
     expect([...bad]).toEqual([])
