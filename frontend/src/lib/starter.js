@@ -18,8 +18,10 @@ const UPPER_LOWER = [
   ['Lower Body', 'legs', [['0043', 4, 8], ['0085', 3, 10], ['0739', 3, 12], ['0586', 3, 12], ['1372', 4, 15], ['0472', 3, 12]]]
 ]
 
+// The first workout anyone sees (Home): machines, not a barbell — someone new can sit down, set
+// the pin and start, without a squat rack or a spotter. Free weights are one plan away.
 const FULL_BODY = [
-  ['Full Body', 'barbell', [['0043', 3, 8], ['0025', 3, 8], ['0027', 3, 8], ['0426', 3, 10], ['2330', 3, 10], ['0472', 3, 12]]]
+  ['Full Body', 'barbell', [['0739', 3, 10], ['0577', 3, 10], ['2330', 3, 10], ['0603', 3, 10], ['1350', 3, 10], ['0599', 3, 12]]]
 ]
 
 const FIVE_BY_FIVE = [

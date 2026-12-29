@@ -32,10 +32,6 @@ describe('Quick sessions', () => {
     expect(new Set(QUICK_SESSIONS.map(s => s.focus))).toEqual(new Set(QUICK_SESSION_FOCUSES))
   })
 
-  it('give free users exactly one taste of each specialized focus', () => {
-    SPECIAL_FOCUSES.forEach(f => expect(SPECIAL_SESSIONS.filter(s => s.focus === f && s.free).length).toBe(1))
-  })
-
   it('give every section a safety notice, and translate it into every language', async () => {
     const dir = new URL('../locales/', import.meta.url)
     const files = readdirSync(dir).filter(f => f.endsWith('.js'))

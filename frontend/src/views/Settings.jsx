@@ -109,7 +109,7 @@ export default function Settings() {
             accessory={S.giftPremium ? undefined : 'chevron'}
             onClick={S.giftPremium ? undefined : () => window.open(manageSubscriptionUrl(), '_blank', 'noopener')} />
           : <>
-            <Row icon="crown" iconTint="var(--acc)" title={t('Unlock VigorUp Premium')} subtitle={t('{0}/month · full library, every starter plan', premiumPrice || FALLBACK_PRICE)} accessory="chevron"
+            <Row icon="crown" iconTint="var(--acc)" title={t('Unlock VigorUp Premium')} subtitle={t('{0}/month · plans made for you', premiumPrice || FALLBACK_PRICE)} accessory="chevron"
               onClick={() => paywallSheet()} />
             {isBillingAvailable() && <Row icon="reset" iconTint="var(--grey)" title={t('Restore purchase')} subtitle={restoring ? t('Checking…') : t('Already subscribed on another device?')}
               accessory="chevron" onClick={doRestore} />}

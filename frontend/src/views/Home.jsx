@@ -7,7 +7,7 @@ import { t, nameFor, dateLocale } from '../lib/i18n.js'
 import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, startFlow, loadStarterPlan, startFirstWorkout, bwDeltaColor } from '../sheets.jsx'
 import LineChart from '../components/LineChart.jsx'
 import Icon from '../components/Icon.jsx'
-import { Button } from '../components/ui.jsx'
+import { Button, Segmented } from '../components/ui.jsx'
 import { glyphOf } from '../lib/glyphs.js'
 import { Thumb } from '../components/Media.jsx'
 import { EXIDX } from '../lib/exercises.js'
@@ -15,13 +15,15 @@ import { STARTER_PLANS } from '../lib/starter.js'
 import HelpTip from '../components/HelpTip.jsx'
 
 // What the one-tap first workout contains, shown before asking anyone to start it.
-const FIRST_WORKOUT = STARTER_PLANS.fullBody.build().routines[0].ex
+const FIRST_WORKOUT = { gym: STARTER_PLANS.fullBody.build().routines[0].ex, home: STARTER_PLANS.home.build().routines[0].ex }
 
 // Home = what to do now + a quick glance. Deep charts & history live in Stats.
 export default function Home() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
+  const update = useStore(s => s.update)
+  const place = S.place === 'home' ? 'home' : 'gym'
   const [weekOffset, setWeekOffset] = useState(0)
 
   const today = new Date()
@@ -96,9 +98,11 @@ export default function Home() {
             Picking or building a plan is still there, just no longer the first thing asked. */}
         {!S.workouts.length ? <>
           <div className="muted small" style={{ marginBottom: 12 }}>{t('Your first workout is ready: a full-body session with 6 basic exercises. The weights go up on their own as you get stronger.')}</div>
+          <div style={{ marginBottom: 12 }}><Segmented className="seg-inline" value={place} onChange={v => update(s => { s.place = v })}
+            options={[{ value: 'gym', label: t('Gym') }, { value: 'home', label: t('At home') }]} /></div>
           <Button variant="primary" onClick={startFirstWorkout}>{t('Start my first workout')}</Button>
           <div className="list" style={{ margin: '14px 0 6px' }}>
-            {FIRST_WORKOUT.map(e => <div key={e.id} className="row" style={{ gap: 12, padding: '5px 0' }}>
+            {FIRST_WORKOUT[place].map(e => <div key={e.id} className="row" style={{ gap: 12, padding: '5px 0' }}>
               <Thumb ex={EXIDX[e.id]} />
               <div className="grow"><div className="tt capitalize">{nameFor(EXIDX[e.id])}</div><div className="muted small">{e.sets} × {e.reps}</div></div>
             </div>)}

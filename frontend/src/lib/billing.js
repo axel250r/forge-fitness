@@ -175,7 +175,7 @@ function refreshOwned(onChange) {
 
 // Call once at boot. `onChange(owned, plans)` fires every time subscription status or the
 // product's pricing info changes — the caller (useStore) mirrors both into store state so
-// isLocked/isFreeExercise (lib/paywall.js) and the UI react to it.
+// the plan locks (lib/paywall.js) and the UI react to it.
 // Returns a promise so boot() can wait for the initial owned-state query — otherwise the app
 // would render with `premium` at its default `false` for however long that query takes, flashing
 // the Premium paywall on content an already-subscribed person already unlocked.

@@ -29,6 +29,14 @@ export function registerCustom(list) {
 // Full searchable catalogue — customs first so your own exercises are easy to find.
 export const allExercises = st => [...(st.customEx || []), ...EXDB]
 
+// The lifts most people come looking for. They lead every list, in this order; the catalogue is
+// alphabetical in English, so without this it opens on "3/4 sit-up" and "45° side bend".
+const BASICS = ['0043', '0025', '0032', '0739', '0577', '2330', '0027', '0426', '0603', '0585', '0599', '0861',
+  '0085', '0047', '0289', '0334', '0294', '0031', '0313', '0201', '0596', '0605', '0652', '0662', '1760', '0336', '0251', '0274']
+const BASIC_RANK = Object.fromEntries(BASICS.map((id, i) => [id, i]))
+const rankOf = e => e.custom ? -1 : BASIC_RANK[e.id] ?? BASICS.length
+export const basicsFirst = list => [...list].sort((a, b) => rankOf(a) - rankOf(b))
+
 // Media normally sits next to the app (img/ and gif/, mounted into the web container).
 // A build can point them somewhere else — the demo build pulls them off a CDN instead of
 // shipping ~140 MB of images into the deployment.

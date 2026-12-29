@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
-import { EXDB, BODYPARTS, allExercises, equipmentOf, isHomeFriendly, YOUTUBE_MEDIA } from '../lib/exercises.js'
+import { EXDB, BODYPARTS, allExercises, equipmentOf, isHomeFriendly, basicsFirst, YOUTUBE_MEDIA } from '../lib/exercises.js'
 import { bestWeightFor } from '../lib/history.js'
 import { fmtNum } from '../lib/format.js'
 import { t, nameFor, matchesSearch } from '../lib/i18n.js'
 import { Thumb } from '../components/Media.jsx'
-import { exerciseDetailSheet, addToRoutineSheet, customExSheet, paywallSheet } from '../sheets.jsx'
-import { isLocked, freeFirst } from '../lib/paywall.js'
+import { exerciseDetailSheet, addToRoutineSheet, customExSheet } from '../sheets.jsx'
 import { SECTIONS, SECTION_OF_FOCUS, exSections } from '../lib/extra-exercises.js'
 import { SPECIAL_SESSIONS } from '../lib/quick-sessions.js'
 import SectionNotice from '../components/SectionNotice.jsx'
@@ -19,7 +18,6 @@ export default function Library() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
-  useStore(s => s.premium) // re-render when VigorUp Premium status changes (lib/paywall.js isLocked)
   const [q, setQ] = useState('')
   const [bp, setBp] = useState('')
   const [eq, setEq] = useState('')
@@ -32,7 +30,7 @@ export default function Library() {
   const eqOpts = equipmentOf(base)
   // Drop the equipment filter if the search narrowed it away, so you never hit a dead end.
   const eqOn = eqOpts.includes(eq) ? eq : ''
-  const f = freeFirst(eqOn ? base.filter(e => e.eq === eqOn) : base)
+  const f = basicsFirst(eqOn ? base.filter(e => e.eq === eqOn) : base)
   // The guided videos of the open section, one tap away from its exercises.
   const secFocus = Object.keys(SECTION_OF_FOCUS).find(k => SECTION_OF_FOCUS[k] === sec)
   const secSessions = secFocus ? SPECIAL_SESSIONS.filter(s => s.focus === secFocus) : []
@@ -73,14 +71,11 @@ export default function Library() {
       </div>
       {f.slice(0, shown).map(e => {
         const best = bestWeightFor(S, e.id)
-        const locked = isLocked(e)
         return <div key={e.id} className="item" onClick={() => exerciseDetailSheet(e)}>
           <Thumb ex={e} />
           <div className="grow"><div className="tt capitalize">{nameFor(e)}</div><div className="ss capitalize">{t(e.tg || e.bp)} · {t(e.eq)}</div></div>
           {best > 0 && <span className="tag acc">{fmtNum(best)}</span>}
-          {locked
-            ? <Button size="sm" variant="tinted" icon="lock" onClick={ev => { ev.stopPropagation(); paywallSheet() }}>{t('Premium')}</Button>
-            : <Button size="sm" variant="tinted" icon="plus" onClick={ev => { ev.stopPropagation(); addToRoutineSheet(e) }}>{t('Plan')}</Button>}
+          <Button size="sm" variant="tinted" icon="plus" onClick={ev => { ev.stopPropagation(); addToRoutineSheet(e) }}>{t('Plan')}</Button>
         </div>
       })}
       {f.length === 0 && <div className="empty"><div className="ico"><Icon name="magnifier" /></div>{t('No match')}</div>}

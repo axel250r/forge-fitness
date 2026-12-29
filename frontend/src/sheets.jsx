@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
-import { EXDB, EXIDX, BODYPARTS, isCardio, isBodyweightEq, isHomeFriendly, allExercises, equipmentOf, YOUTUBE_MEDIA } from './lib/exercises.js'
+import { EXDB, EXIDX, BODYPARTS, isCardio, isBodyweightEq, isHomeFriendly, allExercises, equipmentOf, basicsFirst, YOUTUBE_MEDIA } from './lib/exercises.js'
 import { fmtDate, fmtNum, fmtVol, fmtDur, durPart, todayISO, uid, exCount, DAYN, MONTHS_LONG, ACCENTS } from './lib/format.js'
 import { lastEntryFor, bestWeightFor, buildSets, effectiveRoutineId, workoutVolume, setsDone, setsDoneActive, lastBW, supersetUnits, unitOf, setLabel, defaultConfig, cleanupSg, modeOf, effortOf, isBw, isPerSide, sideReps } from './lib/history.js'
 import { beep, vibrate } from './lib/sound.js'
@@ -9,7 +9,8 @@ import { t, nameFor, matchesSearch, instrFor, descFor, hasOwnTranslation, getLan
 import { exSections, PRENATAL_SHORT } from './lib/extra-exercises.js'
 import { nav } from './lib/nav.js'
 import { starterRoutines, STARTER_PLANS } from './lib/starter.js'
-import { isLocked, isStarterPlanLocked, freeFirst } from './lib/paywall.js'
+import { isStarterPlanLocked, isPlannerLocked } from './lib/paywall.js'
+import { buildPlan, PLANNER_DEFAULTS } from './lib/planner.js'
 import { askReview } from './lib/review.js'
 import { purchase, restorePurchases, isBillingAvailable, FALLBACK_PRICE, PLAN_MONTHLY, PLAN_YEARLY, yearlySavingsPercent, yearlyPerMonth, formatLike } from './lib/billing.js'
 import { platesFor, DEFAULT_BAR } from './lib/plates.js'
@@ -67,7 +68,7 @@ function applyStarterPlan(key, { quiet = false } = {}) {
 }
 // The first-run shortcut: the free Full Body plan, loaded and started in one tap.
 export function startFirstWorkout() {
-  const r = applyStarterPlan('fullBody', { quiet: true })
+  const r = applyStarterPlan(S().place === 'home' ? 'home' : 'fullBody', { quiet: true })
   // No weigh-in on the very first session: nothing should stand between the tap and the workout.
   beginWorkout(r.id, null)
 }
@@ -78,6 +79,11 @@ function StarterPlanPicker({ close }) {
     <h3>{t('Load starter plan')}</h3>
     <div className="muted small" style={{ marginBottom: 12 }}>{t('A ready-made week — pick what fits your schedule. You can tweak anything after.')}</div>
     <div className="list">
+      <div className="item" onClick={() => { close(); plannerSheet() }}>
+        <span className="lrow-i" style={{ background: 'var(--acc)' }}><Icon name="target" /></span>
+        <div className="grow"><div className="tt">{t('A plan made for you')}</div><div className="ss">{t('Your goal, your days, your equipment')}</div></div>
+        {isPlannerLocked() ? <span className="tag">{t('Premium')}</span> : <Icon name="chevronRight" className="chev" />}
+      </div>
       {Object.entries(STARTER_PLANS).map(([key, plan]) => {
         const locked = isStarterPlanLocked(key)
         return <div key={key} className="item" onClick={() => { close(); locked ? paywallSheet() : applyStarterPlan(key) }}>
@@ -90,6 +96,54 @@ function StarterPlanPicker({ close }) {
   </>
 }
 export const loadStarterPlan = () => ui().openSheet(close => <StarterPlanPicker close={close} />)
+
+/* ============================ planner (a plan made for you) ============================ */
+// The whole plan is visible before any price: what is sold is loading it, not a mystery.
+function Planner({ close, afterWorkout }) {
+  useStore(s => s.premium)
+  const st = useStore(s => s.S)
+  const [a, setA] = useState({ ...PLANNER_DEFAULTS, place: st.place || 'gym' })
+  const plan = buildPlan(a)
+  const locked = isPlannerLocked()
+  const pick = (label, key, options) => <>
+    <h4 className="sec">{label}</h4>
+    <Segmented className="seg-inline" value={a[key]} onChange={v => setA(x => ({ ...x, [key]: v }))} options={options} />
+  </>
+  const use = () => {
+    if (locked) return paywallSheet({ afterWorkout })
+    const { routines, week } = plan.build(t)
+    update(s => {
+      s.place = a.place
+      s.routines.push(...routines)
+      s.week = week
+      const today = todayISO()
+      if (!s.workouts.length && !effectiveRoutineId(s, today)) s.dayPlan[today] = routines[0].id
+    })
+    close()
+    toast(t('Your plan is ready'))
+    nav('/plan')
+  }
+  return <>
+    <h3>{afterWorkout ? t('Great workout!') : t('A plan made for you')}</h3>
+    <div className="muted small">{afterWorkout ? t('This could be your next week. Adjust it to you:') : t('Choose your options and see your week, exercise by exercise.')}</div>
+    {pick(t('Goal'), 'goal', [{ value: 'muscle', label: t('Build muscle') }, { value: 'strength', label: t('Get stronger') }, { value: 'fit', label: t('Get fit') }])}
+    {pick(t('Where do you train?'), 'place', [{ value: 'gym', label: t('Gym') }, { value: 'home', label: t('At home') }])}
+    {a.place === 'gym' && pick(t('Equipment'), 'style', [{ value: 'machines', label: t('Machines') }, { value: 'free', label: t('Free weights') }])}
+    {pick(t('Days per week'), 'days', [2, 3, 4, 5].map(n => ({ value: n, label: String(n) })))}
+    {pick(t('Time per session'), 'minutes', [30, 45, 60].map(n => ({ value: n, label: t('{0} min', n) })))}
+    <h4 className="sec">{t('Your week')}</h4>
+    <div className="list">{plan.days.map(d => <div key={d.weekday} className="item" style={{ cursor: 'default' }}>
+      <div className="grow"><div className="tt">{t(DAYN[d.weekday])} · {t(d.name)} {d.letter}</div>
+        <div className="ss" style={{ whiteSpace: 'normal', lineHeight: 1.45 }}>{d.ex.map(e => `${cap1(nameFor(EXIDX[e.id]))} ${e.sets}×${e.reps}`).join(' · ')}</div></div>
+    </div>)}</div>
+    {Object.values(st.week).some(Boolean) && <div className="dim small" style={{ margin: '10px 0 0' }}>{t('This replaces your weekly schedule. Your routines and history stay.')}</div>}
+    <Button variant="primary" icon={locked ? 'crown' : undefined} style={{ marginTop: 14 }} onClick={use}>{locked ? t('Unlock this plan') : t('Use this plan')}</Button>
+    <div style={{ height: 8 }} />
+    <Button variant="ghost" className="dim" onClick={close}>{t('Maybe later')}</Button>
+  </>
+}
+const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1)
+export const plannerSheet = ({ afterWorkout = false } = {}) => ui().openSheet(close => <Planner close={close} afterWorkout={afterWorkout} />)
 
 /* ============================ paywall (VigorUp Premium) ============================ */
 function Paywall({ close, lapsed, afterWorkout }) {
@@ -188,11 +242,10 @@ function Paywall({ close, lapsed, afterWorkout }) {
       <h3 style={{ marginTop: 8 }}>{lapsed ? t('Your VigorUp Premium has ended') : afterWorkout ? t('Great workout!') : t('Unlock VigorUp Premium')}</h3>
       <div className="muted small" style={{ margin: '8px 0 4px', lineHeight: 1.5 }}>
         {lapsed
-          ? t('Your workouts and history are still here. Subscribe again to get back the full 1,324-exercise library with video demos and every starter plan.')
-          : afterWorkout
-            ? t('Take it further with VigorUp Premium: the full 1,324-exercise library with video demos and every starter plan.')
-            : t('Full access to the 1,324-exercise library with video demos, every starter plan, and everything still to come.')}
+          ? t('Your workouts, your history and every exercise are still here. Subscribe again to get plans made for you and every starter plan.')
+          : t('Your weekly plan, made for your goal, your days and your equipment, plus every starter plan.')}
       </div>
+      <div className="dim small" style={{ lineHeight: 1.5 }}>{t('Logging workouts and every exercise with video don’t need Premium.')}</div>
     </div>
     {yearlyPrice && <div className="plan-opts" role="radiogroup" aria-label={t('Plan')}>
       <button role="radio" aria-checked={chosen === PLAN_YEARLY} className={'plan-opt' + (chosen === PLAN_YEARLY ? ' on' : '')} disabled={busy} onClick={() => setPlan(PLAN_YEARLY)}>
@@ -236,14 +289,14 @@ export const paywallSheet = ({ lapsed = false, afterWorkout = false } = {}) => u
 
 // Offered once, unprompted, right after a finished workout — the moment someone has just seen
 // the app work for them. Before this, Premium only ever appeared when tapping something locked,
-// so people sticking to the free plan never learned what it included (or that it starts with a
-// free trial). Never for subscribers/gifted people, and never on builds that don't sell.
+// so people sticking to the free plan never learned what it included. It opens on the planner:
+// they see their own next week first and the price only if they want it. Never for subscribers/gifted people, and never on builds that don't sell.
 // Returns whether the offer was shown, so the post-workout rating request can stay out of its way.
 function offerPremiumAfterWorkout() {
   const st = S()
   if (!YOUTUBE_MEDIA || useStore.getState().premium || st.postWorkoutOfferShown) return false
   update(s => { s.postWorkoutOfferShown = true })
-  setTimeout(() => paywallSheet({ afterWorkout: true }), 450)
+  setTimeout(() => plannerSheet({ afterWorkout: true }), 450)
   return true
 }
 
@@ -514,10 +567,8 @@ function OneRM({ ex }) {
 
 function ExerciseDetail({ ex, close }) {
   const st = useStore(s => s.S)
-  useStore(s => s.premium) // re-render when VigorUp Premium status changes (lib/paywall.js isLocked)
   const last = lastEntryFor(st, ex.id)
   const best = bestWeightFor(st, ex.id)
-  const locked = isLocked(ex)
   return <>
     <h3 className="capitalize">{nameFor(ex)}</h3>
     <div className="row" style={{ gap: 6, flexWrap: 'wrap', margin: '10px 0' }}>
@@ -526,15 +577,7 @@ function ExerciseDetail({ ex, close }) {
       <span className="tag"><Icon name="dumbbell" />{t(ex.eq)}</span>
       {(ex.sm || []).slice(0, 3).map((s, i) => <span key={i} className="tag">{t(s)}</span>)}
     </div>
-    {locked ? (
-      <div className="helptip" style={{ marginTop: 4 }}>
-        <div className="helptip-row">
-          <span className="helptip-i"><Icon name="lock" /></span>
-          <div className="helptip-body">{t('This exercise, its demo video and full instructions are part of VigorUp Premium.')}</div>
-        </div>
-        <Button variant="primary" icon="crown" style={{ marginTop: 10 }} onClick={() => { close(); paywallSheet() }}>{t('Unlock VigorUp Premium')}</Button>
-      </div>
-    ) : <>
+    <>
       {exSections(ex).includes('prenatal') && <div className="helptip" style={{ marginBottom: 10 }}><div className="helptip-row"><span className="helptip-i"><Icon name="heart" /></span><div className="helptip-body">{t(PRENATAL_SHORT)}</div></div></div>}
       <Media ex={ex} />
       {descFor(ex) && <div className="exnote">{descFor(ex)}</div>}
@@ -547,7 +590,7 @@ function ExerciseDetail({ ex, close }) {
       {/* A one-rep max means nothing for a plank, a kegel or a prenatal cat-cow. */}
       {!isCardio(ex) && !ex.hold && !exSections(ex).length && <OneRM ex={ex} />}
       {instrFor(ex).length > 0 &&<><h4 className="sec">{t('How to')}{!INSTR_LANGS.includes(getLang()) && !hasOwnTranslation(ex) && <span className="dim" style={{ textTransform: 'none', letterSpacing: 0 }}> · {t('instructions in English')}</span>}</h4><ol className="steps-list">{instrFor(ex).map((s, i) => <li key={i}>{s}</li>)}</ol></>}
-    </>}
+    </>
   </>
 }
 export const exerciseDetailSheet = ex => ui().openSheet(close => <ExerciseDetail ex={ex} close={close} />)
@@ -657,7 +700,6 @@ function usageMap(st) {
 function ExercisePicker({ onPick, close }) {
   const st = useStore(s => s.S)
   const update = useStore(s => s.update)
-  useStore(s => s.premium) // re-render when VigorUp Premium status changes (lib/paywall.js isLocked)
   const usage = usageMap(st)
   const [q, setQ] = useState('')
   const [bp, setBp] = useState('')          // '' = all, '★' = chosen, else a body part
@@ -674,7 +716,8 @@ function ExercisePicker({ onPick, close }) {
   const eqOpts = equipmentOf(base)
   // Drop the equipment filter if the search narrowed it away, so you never hit a dead end.
   const eqOn = eqOpts.includes(eq) ? eq : ''
-  const f = freeFirst(eqOn ? base.filter(e => e.eq === eqOn) : base)
+  const list = eqOn ? base.filter(e => e.eq === eqOn) : base
+  const f = bp === '★' ? list : basicsFirst(list)   // your own picks stay in most-used order
   const chosenCount = Object.keys(usage).length
   return <>
     <h3>{t('Add exercise')}</h3>
@@ -698,12 +741,9 @@ function ExercisePicker({ onPick, close }) {
         <div className="grow"><div className="tt">{t('Create your own exercise')}</div><div className="ss">{t('name + body part, no animation')}</div></div><Icon name="plus" className="chev" />
       </div>}
       {f.slice(0, shown).map(e => {
-        const locked = isLocked(e)
-        return <div key={e.id} className="item" onClick={() => locked ? paywallSheet() : onPick(e)}>
+        return <div key={e.id} className="item" onClick={() => onPick(e)}>
           <Thumb ex={e} /><div className="grow"><div className="tt capitalize">{nameFor(e)}</div><div className="ss capitalize">{t(e.tg || e.bp)} · {t(e.eq)}</div></div>
-          {locked ? <span className="tag">{t('Premium')}</span> : <>
-            {usage[e.id] && <span className="tag acc"><Icon name="starFill" /></span>}<Icon name="plus" className="chev" />
-          </>}
+          {usage[e.id] && <span className="tag acc"><Icon name="starFill" /></span>}<Icon name="plus" className="chev" />
         </div>
       })}
       {f.length === 0 && bp === '★' && <div className="empty">{t('Nothing chosen yet — add exercises and they’ll show up here.')}</div>}

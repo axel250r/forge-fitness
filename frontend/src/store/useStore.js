@@ -56,7 +56,7 @@ export const useStore = create((set, get) => {
   let pushTm = null
   let saveTm = null
   // Raw Play Billing status, kept separate from the `premium` field below: `premium` is the
-  // *effective* flag every isLocked/isFreeExercise call reads, combining this with S.giftPremium
+  // *effective* flag every lock in lib/paywall.js reads, combining this with S.giftPremium
   // — a gifted person is never billed, so it must not depend on Play Billing having initialized.
   let billingOwned = false
   let billingPlans = null
