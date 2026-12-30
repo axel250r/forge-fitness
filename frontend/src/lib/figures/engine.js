@@ -211,10 +211,12 @@ function supports(m, J, layer, ext) {
   }).join('')
 }
 
+// Where the load rests when it is not in the hands.
+const loadOn = (m, J) => m.hold === 'back' ? go(go(J.p, J.t, L.torso - 4), J.t + 90 * J.v, 11) : m.hold === 'hip' ? go(go(J.p, J.t, 4), J.t - 90 * J.v, 14) : m.hold === 'knee' ? go(J.legs[0].kn, 90, 11) : m.hold === 'zercher' ? go(J.arms[0].el, 60, 7) : m.hold === 'front' || m.hold === 'ahead' ? go(go(J.p, J.t, L.sh + 2), J.t - 90 * J.v, 14) : null
 // The implement in the hands. Returns [behind the near arm, in front of it].
 function implement(m, J) {
   const [n, r] = J.arms, tip = a => go(a.ha, a.hr, 3.5), H = tip(n), E = J.F, two = !m.one
-  const on = m.hold === 'back' ? go(go(J.p, J.t, L.torso - 4), J.t + 90 * J.v, 11) : m.hold === 'hip' ? go(go(J.p, J.t, 4), J.t - 90 * J.v, 14) : m.hold === 'knee' ? go(J.legs[0].kn, 90, 11) : m.hold === 'zercher' ? go(J.arms[0].el, 60, 7) : m.hold === 'front' || m.hold === 'ahead' ? go(go(J.p, J.t, L.sh + 2), J.t - 90 * J.v, 14) : null
+  const on = loadOn(m, J)
   const c = on || (m.leg ? J.legs[0].an : H), far = tip(r)
   const line = (w, col) => { const g = x => wire(m.an, x, w, col); return E && !m.leg ? [m.an, [2 * J.p[0] - m.an[0], m.an[1]]].map((q, i) => i && !two ? '' : wire(m.x ? q : q, tip(J.arms[i]), w, col)).join('') : g(c) }
   switch (m.imp) {
@@ -308,7 +310,38 @@ export function frameOf(m, only) {
   const w = Math.max(x1 - x0 + 16, 150, (y1 + 12) * .8), h = Math.max(y1 + 12, w / 1.75), cx = (x0 + x1) / 2
   return { x: cx - w / 2, w, h, top: h - 6 }
 }
-export function figureSVG(m, k, W = 0, fr = frameOf(m)) {
+// The route of the exercise: the line followed by the load, or without one by the part of the
+// body that matters (`m.tr`, see map.js) or travels the most. Null for holds and for movements too short to draw.
+const N = 24, MIN = 12
+export function pathOf(m, W = 0) {
+  if (m.still || m.tr === 'no') return null
+  m = { ...m, w: W }
+  const J = Array.from({ length: N + 1 }, (_, i) => poseAt(m, i / N)), run = q => q.reduce((a, p, i) => i ? a + Math.hypot(p[0] - q[i - 1][0], p[1] - q[i - 1][1]) : 0, 0)
+  const tip = i => J.map(j => go(j.arms[i].ha, j.arms[i].hr, 3.5)), two = m.v === 'f' && !m.one
+  const bar = m.v === 'f' && ['bb', 'ez', 'smith'].includes(m.imp), held = m.leg ? J.map(j => j.legs[0].an) : m.hold ? J.map(j => loadOn(m, j) || go(j.arms[0].ha, j.arms[0].hr, 3.5)) : tip(0)
+  let q = m.imp && !(bar && m.hold) && !(m.leg && m.tr) ? [bar ? held.map((p, i) => [J[i].p[0], p[1]]) : held] : []
+  if (!q.length || run(q[0]) < MIN) {
+    const body = m.tr ? J.map(j => m.tr === 'sh' ? j.sh : j.p) : [tip(0), J.map(j => j.legs[0].an), J.map(j => j.legs[1].an), J.map(j => j.sh), J.map(j => j.p)].sort((a, b) => run(b) - run(a))[0]
+    q = [body]
+  }
+  if (run(q[0]) < MIN) return null
+  if (two && !bar && !m.leg) { const far = tip(1); if (q[0].every((p, i) => p[0] === tip(0)[i][0]) && run(far) >= MIN) q.push(far) }
+  return q
+}
+// Dashed up to where it goes, solid where it has been, an arrow at the end it is heading to.
+function route(paths, k, dir) {
+  return paths.map(q => {
+    const i = Math.min(N - 1, Math.floor(k * N)), now = lerp(q[i], q[i + 1], k * N - i), d = z => z.length > 1 ? 'M' + z.map(P).join('L') : ''
+    const pre = d([...q.slice(0, i + 1), now]), post = d([now, ...q.slice(i + 1)]), end = dir > 0 ? q[N] : q[0], from = dir > 0 ? q[0] : q[N]
+    let b = end; for (let j = 1; j <= N; j++) { b = q[dir > 0 ? N - j : j]; if (Math.hypot(end[0] - b[0], end[1] - b[1]) > 6) break }
+    const a = Math.atan2(end[1] - b[1], end[0] - b[0]) / R, gone = dir > 0 ? pre : post, left = dir > 0 ? post : pre
+    const ln = (z, w, c, x = '') => `<path d="${z}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`
+    return ln(d(q), 3.6, DARK, 'stroke-opacity=".55"') + ln(left, 1.7, '#fff', 'stroke-dasharray="1.500 4.200"') + ln(gone, 1.7, '#fff') +
+      `<circle cx="${f(from[0])}" cy="${f(from[1])}" r="2.6" fill="#fff" stroke="${DARK}"/>` +
+      `<path d="M4.500 0L-4 5L-2 0L-4 -5Z" transform="translate(${P(end)}) rotate(${f(a)})" fill="#fff" stroke="${DARK}" stroke-width="1.200" stroke-linejoin="round"/>`
+  }).join('')
+}
+export function figureSVG(m, k, W = 0, fr = frameOf(m), paths, dir = 1) {
   const floor = m.nofloor ? '' : `<ellipse cx="${f(fr.x + fr.w / 2)}" cy="0" rx="${f(fr.w * .46)}" ry="2.4" fill="#000" opacity=".45"/><path d="M${f(fr.x + 6)} 0H${f(fr.x + fr.w - 6)}" stroke="#3f3f45" stroke-width="1.500"/>`
-  return `<g transform="translate(${f(-fr.x)} ${f(fr.top)}) scale(1 -1)">${floor}${drawFigure(m, k, W)}</g>`
+  return `<g transform="translate(${f(-fr.x)} ${f(fr.top)}) scale(1 -1)">${floor}${drawFigure(m, k, W)}${paths ? route(paths, k, dir) : ''}</g>`
 }

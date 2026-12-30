@@ -147,6 +147,12 @@ function byName(ex, imp) {
   return null
 }
 
+// Whose route is drawn when there is no load to follow: the hips, the shoulders, or nobody's.
+const ROUTE = [
+  ['hip', /^(squat|halfsquat|jumpsquat|jump$|boxsquat|pistol|split|lunge$|rearlunge|bulgarian|stepup|sissy|sidelunge|sumo$|bridge(bench|one)?$|hacksled|hipthrust)/],
+  ['sh', /^(pullup|pushup(?!row)|dip|benchdip|floordip|inverted|nordic|gluteham|muscleup|rope$|rowpost|handstand|backext|crunch|situp|hyper|cobra|goodmorning)/],
+  ['no', /^(burpee|inchworm|twiststand|bear|plank|bridgemarch)/]
+]
 const cache = new Map()
 // { spec, m } for an exercise, or null. `m` is ready for engine.js.
 export function figureFor(ex) {
@@ -167,6 +173,7 @@ export function figureFor(ex) {
       // one weight held with both hands
       if (/goblet|pullover/.test(n) || mv === 'ohext' && m.imp === 'db' && !m.one) m.both = 1
     }
+    m.tr = ROUTE.find(r => r[1].test(mv))?.[0]
     out = { spec, m }
   }
   cache.set(ex.id, out)

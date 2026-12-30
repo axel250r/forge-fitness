@@ -3,7 +3,7 @@ import { EXDB } from '../exercises-data.js'
 import { EXTRA_EXERCISES } from '../extra-exercises.js'
 import { buildPlan } from '../planner.js'
 import { figureFor } from './map.js'
-import { figureSVG, frameOf, poseAt } from './engine.js'
+import { figureSVG, frameOf, pathOf, poseAt } from './engine.js'
 import starterSource from '../starter.js?raw'
 
 const drawn = [...EXDB, ...EXTRA_EXERCISES].filter(figureFor)
@@ -54,5 +54,19 @@ describe('exercise figures', () => {
       }
     }
     expect([...bad]).toEqual([])
+  })
+  it('draw the route inside the picture, ending where the movement ends', () => {
+    let n = 0
+    for (const ex of drawn) {
+      const { m } = figureFor(ex), q = pathOf(m), fr = frameOf(m)
+      if (!q) continue
+      n++
+      for (const line of q) for (const p of line) {
+        expect(p[0], ex.n).toBeGreaterThan(fr.x); expect(p[0], ex.n).toBeLessThan(fr.x + fr.w)
+        expect(p[1], ex.n).toBeGreaterThan(-8); expect(p[1], ex.n).toBeLessThan(fr.top + 1)
+      }
+      expect(figureSVG(m, .5, 0, fr, q, -1), ex.n).not.toMatch(/NaN|undefined|Infinity/)
+    }
+    expect(n).toBeGreaterThan(700)
   })
 })

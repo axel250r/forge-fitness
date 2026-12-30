@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { figureFor } from '../lib/figures/map.js'
-import { DEFS, figureSVG, frameOf } from '../lib/figures/engine.js'
+import { DEFS, figureSVG, frameOf, pathOf } from '../lib/figures/engine.js'
 import { nameFor, t } from '../lib/i18n.js'
 import Icon from './Icon.jsx'
 
@@ -19,13 +19,15 @@ export default function Figure({ ex, id, compact, onVideo }) {
   const [play, setPlay] = useState(() => !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
   const g = useRef(null), at = useRef(0)
   const fr = useMemo(() => frameOf(m), [m])
-  const first = useMemo(() => figureSVG(m, 0, W, fr), [m, W, fr])
+  // Repetitions show their route; steps and jumps that loop do not need it.
+  const route = useMemo(() => CYCLIC.test(spec) ? null : pathOf(m, W), [m, spec, W])
+  const first = useMemo(() => figureSVG(m, 0, W, fr, route), [m, W, fr, route])
   useEffect(() => {
     const ms = CYCLIC.test(spec) ? 1500 : 2700 + 700 * (m.k.length - 1)
     let raf, prev = 0
     const draw = () => {
       const c = at.current / ms % 1, x = CYCLIC.test(spec) ? (c < .5 ? c * 2 : 2 - c * 2) : c < .1 ? 0 : c < .45 ? (c - .1) / .35 : c < .6 ? 1 : c < .95 ? 1 - (c - .6) / .35 : 0
-      if (g.current) g.current.innerHTML = figureSVG(m, x * x * (3 - 2 * x), W, fr)
+      if (g.current) g.current.innerHTML = figureSVG(m, x * x * (3 - 2 * x), W, fr, route, c < .53 || c > .97 ? 1 : -1)
     }
     draw()
     if (!play) return
@@ -35,7 +37,7 @@ export default function Figure({ ex, id, compact, onVideo }) {
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [m, spec, W, fr, play])
+  }, [m, spec, W, fr, route, play])
   return (
     <div className={'exfig' + (compact ? ' compact' : '')} id={id} onClick={() => setPlay(p => !p)}>
       <svg viewBox={`0 0 ${fr.w} ${fr.h}`} role="img" aria-label={nameFor(ex)}><g ref={g} dangerouslySetInnerHTML={{ __html: first }} /></svg>
